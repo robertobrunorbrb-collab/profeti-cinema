@@ -14,15 +14,41 @@
       --muted: #8b9bb4;
       --accent: #2ea6ff;
       --accent-soft: rgba(46, 166, 255, 0.16);
+      --green: #4cd964;
+      --red: #ff5c5c;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 14px;
+      padding: 12px 14px 28px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 15px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
     }
     .card {
       background: var(--card);
@@ -31,20 +57,22 @@
       margin-bottom: 12px;
       border: 1px solid var(--line);
     }
-    .eyebrow {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
+    .hero {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      gap: 12px;
+      align-items: flex-start;
     }
-    .title {
-      font-size: 20px;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-      line-height: 1.25;
+    .poster {
+      width: 68px;
+      height: 100px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #232e3c;
     }
+    .eyebrow { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .title { font-size: 19px; font-weight: 700; margin: 0 0 4px 0; line-height: 1.2; }
+    .info { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .meta { font-size: 13px; color: var(--muted); }
     .badge {
       display: inline-flex;
@@ -52,12 +80,13 @@
       gap: 6px;
       background: var(--accent-soft);
       color: var(--accent);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
+    .badge-closed { background: rgba(255,92,92,0.16); color: var(--red); }
     .section-label {
       font-size: 11px;
       font-weight: 700;
@@ -84,140 +113,164 @@
     .poll-row.selected { background: var(--accent-soft); }
     .poll-left { display: flex; align-items: center; gap: 12px; }
     .radio {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
+      width: 22px; height: 22px; border-radius: 50%;
       border: 2px solid var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
     }
-    .poll-row.selected .radio {
-      border-color: var(--accent);
-      background: var(--accent);
-    }
+    .poll-row.selected .radio { border-color: var(--accent); background: var(--accent); }
     .score-num { font-size: 16px; font-weight: 600; }
     .current-tag {
-      font-size: 11px;
-      color: var(--accent);
-      background: rgba(46, 166, 255, 0.14);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 600;
+      font-size: 11px; color: var(--accent);
+      background: rgba(46,166,255,0.14); padding: 3px 8px;
+      border-radius: 6px; font-weight: 600;
     }
-    .actions { display: flex; gap: 10px; margin-top: 14px; }
-    .btn {
-      flex: 1;
-      border: none;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--accent);
-      color: #fff;
-    }
-    .btn:disabled { opacity: 0.55; }
-    .btn-secondary { background: #232e3c; color: var(--text); }
-    .bar-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
-    .bar-item:last-child { border-bottom: none; }
-    .bar-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      margin-bottom: 6px;
-    }
-    .bar-track { height: 6px; background: #243040; border-radius: 4px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 4px; }
-    .group-title { font-size: 14px; font-weight: 700; color: var(--text); margin: 10px 0 6px; }
-    .voter-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; }
-    .avatar {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
-    .hidden { display: none !important; }
-    .center { text-align: center; padding: 40px 16px; color: var(--muted); }
-    .link-btn {
-      display: block;
-      width: 100%;
-      background: none;
-      border: none;
-      color: var(--accent);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 12px;
-      cursor: pointer;
-    }
-    select {
+    textarea {
       width: 100%;
       background: #101924;
       color: var(--text);
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 10px;
-      margin-top: 8px;
+      font-family: inherit;
       font-size: 14px;
+      resize: none;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn {
+      flex: 1; border: none; border-radius: 12px; padding: 12px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      background: var(--accent); color: #fff;
+    }
+    .btn:disabled { opacity: 0.55; }
+    .btn-secondary { background: #232e3c; color: var(--text); }
+    .bar-item { padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .bar-item:last-child { border-bottom: none; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
+    .bar-track { height: 6px; background: #243040; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+    .group-title { font-size: 14px; font-weight: 700; margin: 10px 0 6px; }
+    .voter-row { display: flex; gap: 10px; padding: 6px 0; align-items: flex-start; }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .voter-comment { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 2px; }
+    .rank-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .rank-row:last-child { border-bottom: none; }
+    .rank-pos { width: 26px; text-align: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+    .rank-avg { font-size: 16px; font-weight: 700; color: var(--accent); margin-left: auto; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #101924; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .diff-pos { color: var(--green); font-weight: 700; font-size: 12px; }
+    .diff-neg { color: var(--red); font-weight: 700; font-size: 12px; }
+    select {
+      width: 100%; background: #101924; color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 9px; margin-top: 10px; font-size: 14px;
+    }
+    .hidden { display: none !important; }
+    .center { text-align: center; padding: 40px 16px; color: var(--muted); }
+    .link-btn {
+      display: block; width: 100%; background: none; border: none;
+      color: var(--accent); font-size: 14px; font-weight: 600;
+      padding: 12px; cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div id="loading" class="center">Caricamento sondaggio...</div>
+  <div class="tabs">
+    <button id="tabPoll" class="tab-btn active" onclick="switchTab('poll')">🎬 Sondaggio</button>
+    <button id="tabRank" class="tab-btn" onclick="switchTab('rank')">🏆 Classifica</button>
+    <button id="tabProfile" class="tab-btn" onclick="switchTab('profile')">👤 Profilo</button>
+  </div>
 
-  <div id="app" class="hidden">
+  <div id="loading" class="center">Caricamento...</div>
+
+  <!-- TAB 1: SONDAGGIO -->
+  <div id="pollTab" class="hidden">
     <div class="card">
-      <div class="eyebrow">🎬 I Profeti del cinema</div>
-      <h1 id="pollTitle" class="title"></h1>
-      <div id="pollMeta" class="meta"></div>
-      <div id="myVoteBadge" class="badge hidden"></div>
+      <div class="hero">
+        <img id="posterImg" class="poster hidden" alt="Locandina">
+        <div style="flex:1; min-width:0;">
+          <div class="eyebrow">🎬 I Profeti del cinema</div>
+          <h1 id="pollTitle" class="title"></h1>
+          <div id="pollInfo" class="info hidden"></div>
+          <div id="pollMeta" class="meta"></div>
+          <div id="myVoteBadge" class="badge hidden"></div>
+          <div id="closedBadge" class="badge badge-closed hidden">🔒 Votazioni chiuse</div>
+        </div>
+      </div>
       <select id="pollSelector" class="hidden" onchange="caricaSondaggio(this.value)"></select>
     </div>
 
     <div id="voteView">
-      <div class="section-label">Seleziona il tuo voto (voto singolo)</div>
+      <div class="section-label">Seleziona il tuo voto (0,5 – 10)</div>
       <div id="voteOptions" class="poll-list"></div>
+
+      <div class="section-label">Mini-recensione (opzionale, max 140 caratteri)</div>
+      <div class="card" style="padding:10px;">
+        <textarea id="commentInput" rows="2" maxlength="140" placeholder="Lascia un commento a caldo sul film..."></textarea>
+      </div>
+
       <div class="actions">
         <button id="saveBtn" class="btn" onclick="salvaVoto()">Vota</button>
         <button class="btn btn-secondary" onclick="mostraRisultati()">Risultati</button>
       </div>
-      <div class="footer-note">I voti possono essere modificati in qualsiasi momento.</div>
     </div>
 
     <div id="resultsView" class="hidden">
       <div class="section-label">Distribuzione voti</div>
       <div id="barsContainer" class="card"></div>
-      <div class="section-label">Voti dettagliati</div>
+
+      <div class="section-label">Voti e commenti</div>
       <div id="votersContainer" class="card"></div>
-      <button class="btn" style="width:100%" onclick="scaricaCSV()">📥 Scarica CSV</button>
-      <button class="link-btn" onclick="mostraVoto()">← Torna alla votazione</button>
+
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="copiaRiepilogo()">📤 Copia riepilogo</button>
+        <button class="btn" onclick="scaricaCSV()">📥 CSV</button>
+      </div>
+      <button id="backToVoteBtn" class="link-btn" onclick="mostraVoto()">← Torna alla votazione</button>
     </div>
+  </div>
+
+  <!-- TAB 2: CLASSIFICA -->
+  <div id="rankTab" class="hidden">
+    <div class="section-label">Classifica generale dei film</div>
+    <div id="rankContainer" class="card"></div>
+  </div>
+
+  <!-- TAB 3: PROFILO -->
+  <div id="profileTab" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Il tuo profilo Cineforum</div>
+      <h2 id="profileName" class="title" style="margin-bottom:10px;"></h2>
+      <div class="stat-grid">
+        <div class="stat-box"><div id="statCount" class="stat-val">—</div><div class="stat-lbl">Film votati</div></div>
+        <div class="stat-box"><div id="statAvg" class="stat-val">—</div><div class="stat-lbl">La tua media</div></div>
+      </div>
+      <div id="statExtremes" class="meta"></div>
+    </div>
+    <div class="section-label">I tuoi voti (confronto con la media)</div>
+    <div id="historyContainer" class="card"></div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyzIeWmhuMPbxcDPmog-w2Dlfoe4Rk5QuvobWl8j-GrV4ZUmTr8AhIpUW25VXzklt-L9A/exec";
-
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
     const USER_ID = tgUser ? String(tgUser.id) : "";
-    const USER_NAME = tgUser ? ([tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || "Utente") : "";
+    const USER_NAME = tgUser ? ([tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || "Utente") : "Utente";
     const USER_USERNAME = (tgUser && tgUser.username) ? tgUser.username : "";
 
-    // Legge il poll_id passato da ?startapp=ID su Telegram
     const params = new URLSearchParams(window.location.search);
     const INITIAL_POLL_ID = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
       ? String(tg.initDataUnsafe.start_param)
@@ -227,9 +280,20 @@
     for (let i = 20; i >= 2; i--) VOTI.push(i / 2);
     const COLORS = ["#e17076", "#faa774", "#a695e7", "#7bc862", "#6ec9cb", "#65aadd", "#ee7aae"];
 
+    let currentTab = "poll";
     let currentData = null;
     let selectedVote = null;
     let mySavedVote = null;
+    let mySavedComment = "";
+    let statsCache = null;
+
+    function haptic(type, val) {
+      try {
+        if (!tg || !tg.HapticFeedback) return;
+        if (type === "impact") tg.HapticFeedback.impactOccurred(val || "light");
+        if (type === "notify") tg.HapticFeedback.notificationOccurred(val || "success");
+      } catch (e) {}
+    }
 
     function fmt(v) {
       const n = Number(v);
@@ -242,16 +306,52 @@
       return COLORS[sum % COLORS.length];
     }
 
+    function updateMainButton() {
+      if (!tg || !tg.MainButton) return;
+      const inVote = currentTab === "poll" && !document.getElementById("voteView").classList.contains("hidden");
+      if (inVote && currentData && !currentData.scaduto && selectedVote !== null) {
+        tg.MainButton.setText(mySavedVote !== null ? `Modifica voto (${fmt(selectedVote)})` : `Conferma voto (${fmt(selectedVote)})`);
+        tg.MainButton.show();
+      } else {
+        tg.MainButton.hide();
+      }
+    }
+    if (tg && tg.MainButton) tg.MainButton.onClick(() => salvaVoto());
+
+    function switchTab(tab) {
+      haptic("impact", "light");
+      currentTab = tab;
+      document.getElementById("tabPoll").classList.toggle("active", tab === "poll");
+      document.getElementById("tabRank").classList.toggle("active", tab === "rank");
+      document.getElementById("tabProfile").classList.toggle("active", tab === "profile");
+      document.getElementById("pollTab").classList.toggle("hidden", tab !== "poll");
+      document.getElementById("rankTab").classList.toggle("hidden", tab !== "rank");
+      document.getElementById("profileTab").classList.toggle("hidden", tab !== "profile");
+      updateMainButton();
+      if ((tab === "rank" || tab === "profile") && !statsCache) caricaStats();
+    }
+
     async function caricaSondaggio(pollId) {
       document.getElementById("loading").classList.remove("hidden");
-      document.getElementById("app").classList.add("hidden");
+      document.getElementById("pollTab").classList.add("hidden");
       try {
-        const url = `${API_URL}?action=get&poll=${encodeURIComponent(pollId || "")}`;
-        const res = await fetch(url);
+        const res = await fetch(`${API_URL}?action=get&poll=${encodeURIComponent(pollId || "")}`);
         const data = await res.json();
         renderData(data);
       } catch (err) {
         document.getElementById("loading").textContent = "Errore di connessione: " + err.message;
+      }
+    }
+
+    async function caricaStats() {
+      document.getElementById("rankContainer").innerHTML = `<div class="meta">Caricamento classifica...</div>`;
+      document.getElementById("historyContainer").innerHTML = `<div class="meta">Caricamento profilo...</div>`;
+      try {
+        const res = await fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`);
+        statsCache = await res.json();
+        renderStats();
+      } catch (err) {
+        document.getElementById("rankContainer").innerHTML = `<div class="meta">Errore caricamento.</div>`;
       }
     }
 
@@ -263,25 +363,39 @@
         return;
       }
       currentData = data;
-      document.getElementById("app").classList.remove("hidden");
+      if (currentTab === "poll") document.getElementById("pollTab").classList.remove("hidden");
+
+      const poster = document.getElementById("posterImg");
+      if (data.posterUrl) { poster.src = data.posterUrl; poster.classList.remove("hidden"); }
+      else { poster.classList.add("hidden"); }
+
       document.getElementById("pollTitle").textContent = data.domanda;
+      const infoEl = document.getElementById("pollInfo");
+      if (data.info) { infoEl.textContent = data.info; infoEl.classList.remove("hidden"); }
+      else infoEl.classList.add("hidden");
+
       document.getElementById("pollMeta").textContent = `👥 ${data.count} votanti  •  ⭐ Media: ${data.avgStr}`;
+      document.getElementById("closedBadge").classList.toggle("hidden", !data.scaduto);
+      document.getElementById("backToVoteBtn").classList.toggle("hidden", Boolean(data.scaduto));
 
       const sel = document.getElementById("pollSelector");
       if (data.sondaggi && data.sondaggi.length > 1) {
         sel.classList.remove("hidden");
         sel.innerHTML = data.sondaggi.map(s =>
-          `<option value="${s.pollId}" ${s.pollId === data.pollId ? "selected" : ""}>${s.domanda}</option>`
+          `<option value="${s.pollId}" ${s.pollId === data.pollId ? "selected" : ""}>${s.domanda}${s.scaduto ? " [CHIUSO]" : ""}</option>`
         ).join("");
       }
 
       mySavedVote = null;
+      mySavedComment = "";
       if (USER_ID) {
         data.gruppi.forEach(g => {
-          if (g.votanti.some(v => v.userId === USER_ID)) mySavedVote = g.voto;
+          const found = g.votanti.find(v => v.userId === USER_ID);
+          if (found) { mySavedVote = g.voto; mySavedComment = found.commento || ""; }
         });
       }
       selectedVote = mySavedVote;
+      document.getElementById("commentInput").value = mySavedComment;
 
       const badge = document.getElementById("myVoteBadge");
       const saveBtn = document.getElementById("saveBtn");
@@ -296,6 +410,7 @@
 
       renderVoteList();
       renderResults();
+      if (data.scaduto) mostraRisultati(); else updateMainButton();
     }
 
     function renderVoteList() {
@@ -309,15 +424,17 @@
               <div class="radio">${isSel ? "✓" : ""}</div>
               <div class="score-num">${fmt(v)}</div>
             </div>
-            ${isSaved ? `<div class="current-tag">Il tuo voto attuale</div>` : ""}
+            ${isSaved ? `<div class="current-tag">Il tuo voto</div>` : ""}
           </div>
         `;
       }).join("");
     }
 
     function seleziona(v) {
+      haptic("impact", "light");
       selectedVote = v;
       renderVoteList();
+      updateMainButton();
     }
 
     async function salvaVoto() {
@@ -326,36 +443,44 @@
         return;
       }
       if (selectedVote === null) {
+        haptic("notify", "warning");
         if (tg) tg.showAlert("Seleziona prima un voto dalla lista.");
         else alert("Seleziona prima un voto dalla lista.");
         return;
       }
-
       const btn = document.getElementById("saveBtn");
       btn.disabled = true;
       btn.textContent = "Salvataggio...";
+      if (tg && tg.MainButton) tg.MainButton.showProgress();
+
       try {
+        const commento = document.getElementById("commentInput").value.trim();
         const q = new URLSearchParams({
           action: "vote",
           pollId: currentData.pollId,
           userId: USER_ID,
           nome: USER_NAME,
           username: USER_USERNAME,
-          voto: String(selectedVote)
+          voto: String(selectedVote),
+          commento: commento
         });
         const res = await fetch(`${API_URL}?${q.toString()}`);
         const data = await res.json();
         btn.disabled = false;
+        if (tg && tg.MainButton) tg.MainButton.hideProgress();
         if (data.error) {
-          btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
+          haptic("notify", "error");
           alert("Errore: " + data.error);
           return;
         }
+        haptic("notify", "success");
+        statsCache = null; // forza il ricalcolo della classifica/profilo
         renderData(data);
         mostraRisultati();
       } catch (err) {
         btn.disabled = false;
-        btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
+        if (tg && tg.MainButton) tg.MainButton.hideProgress();
+        haptic("notify", "error");
         alert("Errore salvataggio: " + err.message);
       }
     }
@@ -368,17 +493,13 @@
         voters.innerHTML = `<div class="meta">I votanti compariranno qui.</div>`;
         return;
       }
-
       bars.innerHTML = currentData.gruppi.map(g => {
         const n = g.votanti.length;
         const pct = Math.round((n / currentData.count) * 100);
         const mine = mySavedVote === g.voto ? " [✓]" : "";
         return `
           <div class="bar-item">
-            <div class="bar-top">
-              <strong>${g.votoStr}${mine}</strong>
-              <span class="meta">${pct}% (${n} ${n === 1 ? "voto" : "voti"})</span>
-            </div>
+            <div class="bar-top"><strong>${g.votoStr}${mine}</strong><span class="meta">${pct}% (${n} ${n === 1 ? "voto" : "voti"})</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
           </div>
         `;
@@ -391,7 +512,10 @@
           return `
             <div class="voter-row">
               <div class="avatar" style="background:${avatarColor(u.nome)}">${initial}</div>
-              <div>${u.nome}</div>
+              <div>
+                <div>${u.nome}</div>
+                ${u.commento ? `<div class="voter-comment">"${u.commento}"</div>` : ""}
+              </div>
             </div>
           `;
         }).join("");
@@ -399,24 +523,85 @@
       }).join("");
     }
 
+    function renderStats() {
+      const rBox = document.getElementById("rankContainer");
+      if (!statsCache || !statsCache.classifica || !statsCache.classifica.length) {
+        rBox.innerHTML = `<div class="meta">Nessun film ancora votato.</div>`;
+      } else {
+        rBox.innerHTML = statsCache.classifica.map((f, idx) => {
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+          return `
+            <div class="rank-row" onclick="switchTab('poll'); caricaSondaggio('${f.pollId}');">
+              <div class="rank-pos">${medal}</div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:600; font-size:14px;">${f.domanda}</div>
+                <div class="meta">${f.count} ${f.count === 1 ? "voto" : "voti"}${f.info ? " • " + f.info : ""}</div>
+              </div>
+              <div class="rank-avg">${f.avgStr}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("profileName").textContent = USER_NAME;
+      const p = statsCache ? statsCache.profilo : null;
+      if (!p) {
+        document.getElementById("statCount").textContent = "—";
+        document.getElementById("statAvg").textContent = "—";
+        document.getElementById("historyContainer").innerHTML = `<div class="meta">Apri la Mini App da Telegram per vedere il tuo profilo.</div>`;
+        return;
+      }
+      document.getElementById("statCount").textContent = p.count;
+      document.getElementById("statAvg").textContent = p.avgStr;
+      document.getElementById("statExtremes").textContent = p.max && p.min
+        ? `Più alto: ${p.max.votoStr} (${p.max.domanda}) • Più basso: ${p.min.votoStr} (${p.min.domanda})`
+        : "";
+      document.getElementById("historyContainer").innerHTML = p.history.length
+        ? p.history.map(h => {
+            const cls = h.diffStr.startsWith("+") ? "diff-pos" : h.diffStr.startsWith("-") ? "diff-neg" : "meta";
+            return `
+              <div class="bar-item">
+                <div class="bar-top">
+                  <strong style="font-size:14px;">${h.domanda}</strong>
+                  <span><strong>${h.votoStr}</strong> <span class="${cls}">(${h.diffStr})</span></span>
+                </div>
+                <div class="meta">Media gruppo: ${h.groupAvgStr}${h.commento ? ' • "' + h.commento + '"' : ""}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="meta">Non hai ancora votato nessun film.</div>`;
+    }
+
     function mostraRisultati() {
       document.getElementById("voteView").classList.add("hidden");
       document.getElementById("resultsView").classList.remove("hidden");
+      updateMainButton();
     }
 
     function mostraVoto() {
       document.getElementById("resultsView").classList.add("hidden");
       document.getElementById("voteView").classList.remove("hidden");
+      updateMainButton();
+    }
+
+    function copiaRiepilogo() {
+      if (!currentData) return;
+      const text = `🎬 ${currentData.domanda}\n⭐ Media: ${currentData.avgStr} su ${currentData.count} votanti`;
+      navigator.clipboard.writeText(text).then(() => {
+        haptic("notify", "success");
+        if (tg) tg.showAlert("Riepilogo copiato! Incollalo nella chat del gruppo.");
+        else alert("Riepilogo copiato!");
+      });
     }
 
     function scaricaCSV() {
       if (!currentData || !currentData.count) return;
       const esc = v => `"${String(v).replace(/"/g, '""')}"`;
-      const lines = ["Nome;Username;Voto"];
+      const lines = ["Nome;Username;Voto;Commento"];
       currentData.gruppi.forEach(g => {
-        g.votanti.forEach(u => lines.push(`${esc(u.nome)};${esc(u.username)};${esc(g.votoStr)}`));
+        g.votanti.forEach(u => lines.push(`${esc(u.nome)};${esc(u.username)};${esc(g.votoStr)};${esc(u.commento || "")}`));
       });
-      lines.push("", `Partecipanti;${currentData.count};`, `Media;;${esc(currentData.avgStr)}`);
+      lines.push("", `Partecipanti;${currentData.count};`, `Media;;${esc(currentData.avgStr)};`);
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
