@@ -296,6 +296,11 @@
     }
 
     function fmt(v) {
+      function soloTitolo(str) {
+      if (!str) return "";
+      // Rimuove prefissi come "4° Film Clubbonzi: " lasciando solo il titolo
+      return String(str).replace(/^\s*\d+°?\s*Film\s+[^:]+:\s*/i, "").trim();
+    }
       const n = Number(v);
       return Number.isInteger(n) ? String(n) : String(n).replace(".", ",");
     }
