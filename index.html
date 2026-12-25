@@ -137,6 +137,20 @@
       resize: none;
     }
     .actions { display: flex; gap: 10px; margin-top: 12px; }
+    .sticky-actions {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      gap: 10px;
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(15, 23, 34, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      z-index: 100;
+    }
+    body { padding-bottom: 84px; }
     .btn {
       flex: 1; border: none; border-radius: 12px; padding: 12px;
       font-size: 14px; font-weight: 600; cursor: pointer;
@@ -210,7 +224,10 @@
       <select id="pollSelector" class="hidden" onchange="caricaSondaggio(this.value)"></select>
     </div>
 
-    <div id="voteView">
+    <div class="actions">
+        <button id="saveBtn" class="btn" onclick="salvaVoto()">Vota</button>
+        <button class="btn btn-secondary" onclick="mostraRisultati()">Risultati</button>
+      </div>
       <div class="section-label">Seleziona il tuo voto (0,5 – 10)</div>
       <div id="voteOptions" class="poll-list"></div>
 
