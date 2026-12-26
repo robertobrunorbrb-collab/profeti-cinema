@@ -380,7 +380,10 @@
       document.getElementById("rankTab").classList.toggle("hidden", tab !== "rank");
       document.getElementById("profileTab").classList.toggle("hidden", tab !== "profile");
       document.getElementById("adminTab").classList.toggle("hidden", tab !== "admin");
-      if ((tab === "rank" || tab === "profile") && !statsCache) caricaStats();
+      if (tab === "rank" || tab === "profile") {
+        if (statsCache) renderStats();
+        else caricaStats();
+      }
       if (tab === "admin" && !adminCache) caricaAdminUsers();
     }
 
