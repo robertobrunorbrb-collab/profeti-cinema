@@ -36,6 +36,9 @@
       margin-bottom: 12px;
       gap: 4px;
     }
+    .tabs.has-admin {
+      grid-template-columns: repeat(4, 1fr);
+    }
     .tab-btn {
       border: none;
       background: transparent;
@@ -189,6 +192,25 @@
     .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .diff-pos { color: var(--green); font-weight: 700; font-size: 12px; }
     .diff-neg { color: var(--red); font-weight: 700; font-size: 12px; }
+    .admin-user-card {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .admin-user-card:last-child { border-bottom: none; }
+    .admin-user-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      gap: 10px;
+    }
+    .admin-user-details {
+      margin-top: 10px;
+      padding: 10px;
+      background: #101924;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
     select {
       width: 100%; background: #101924; color: var(--text);
       border: 1px solid var(--line); border-radius: 10px;
@@ -204,10 +226,11 @@
   </style>
 </head>
 <body>
-  <div class="tabs">
+  <div id="tabsBar" class="tabs">
     <button id="tabPoll" class="tab-btn active" onclick="switchTab('poll')">🎬 Sondaggio</button>
     <button id="tabRank" class="tab-btn" onclick="switchTab('rank')">🏆 Classifica</button>
     <button id="tabProfile" class="tab-btn" onclick="switchTab('profile')">👤 Profilo</button>
+    <button id="tabAdmin" class="tab-btn hidden" onclick="switchTab('admin')">👑 Admin</button>
   </div>
 
   <div id="loading" class="center">Caricamento...</div>
@@ -280,6 +303,17 @@
     <div id="historyContainer" class="card"></div>
   </div>
 
+  <!-- TAB 4: ADMIN (TUTTI I PROFILI) -->
+  <div id="adminTab" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Pannello Amministratore</div>
+      <h2 class="title" style="margin-bottom:4px;">Profili dei votanti</h2>
+      <div id="adminSummary" class="meta">Caricamento elenco utenti...</div>
+    </div>
+    <div class="section-label">Utenti attivi (tocca per espandere i voti)</div>
+    <div id="adminUsersContainer" class="card"></div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyzIeWmhuMPbxcDPmog-w2Dlfoe4Rk5QuvobWl8j-GrV4ZUmTr8AhIpUW25VXzklt-L9A/exec";
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -309,6 +343,7 @@
     let mySavedVote = null;
     let mySavedComment = "";
     let statsCache = null;
+    let adminCache = null;
 
     function haptic(type, val) {
       try {
@@ -340,10 +375,25 @@
       document.getElementById("tabPoll").classList.toggle("active", tab === "poll");
       document.getElementById("tabRank").classList.toggle("active", tab === "rank");
       document.getElementById("tabProfile").classList.toggle("active", tab === "profile");
+      document.getElementById("tabAdmin").classList.toggle("active", tab === "admin");
       document.getElementById("pollTab").classList.toggle("hidden", tab !== "poll");
       document.getElementById("rankTab").classList.toggle("hidden", tab !== "rank");
       document.getElementById("profileTab").classList.toggle("hidden", tab !== "profile");
+      document.getElementById("adminTab").classList.toggle("hidden", tab !== "admin");
       if ((tab === "rank" || tab === "profile") && !statsCache) caricaStats();
+      if (tab === "admin" && !adminCache) caricaAdminUsers();
+    }
+
+    async function verificaAdmin() {
+      if (!USER_ID) return;
+      try {
+        const res = await fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`);
+        statsCache = await res.json();
+        if (statsCache && statsCache.isAdmin) {
+          document.getElementById("tabAdmin").classList.remove("hidden");
+          document.getElementById("tabsBar").classList.add("has-admin");
+        }
+      } catch (e) {}
     }
 
     async function caricaSondaggio(pollId) {
@@ -364,10 +414,87 @@
       try {
         const res = await fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`);
         statsCache = await res.json();
+        if (statsCache && statsCache.isAdmin) {
+          document.getElementById("tabAdmin").classList.remove("hidden");
+          document.getElementById("tabsBar").classList.add("has-admin");
+        }
         renderStats();
       } catch (err) {
         document.getElementById("rankContainer").innerHTML = `<div class="meta">Errore caricamento.</div>`;
       }
+    }
+
+    async function caricaAdminUsers() {
+      const box = document.getElementById("adminUsersContainer");
+      box.innerHTML = `<div class="meta">Caricamento profili...</div>`;
+      try {
+        const res = await fetch(`${API_URL}?action=admin_users&userId=${encodeURIComponent(USER_ID)}`);
+        const data = await res.json();
+        if (data.error) {
+          document.getElementById("adminSummary").textContent = data.error;
+          box.innerHTML = "";
+          return;
+        }
+        adminCache = data.utenti || [];
+        renderAdminUsers();
+      } catch (err) {
+        box.innerHTML = `<div class="meta">Errore caricamento: ${err.message}</div>`;
+      }
+    }
+
+    function toggleAdminUser(idx) {
+      haptic("impact", "light");
+      document.getElementById(`adminUserDetails_${idx}`).classList.toggle("hidden");
+    }
+
+    function renderAdminUsers() {
+      const box = document.getElementById("adminUsersContainer");
+      document.getElementById("adminSummary").textContent =
+        `Totale membri che hanno votato almeno un film: ${adminCache.length}`;
+
+      if (!adminCache.length) {
+        box.innerHTML = `<div class="meta">Nessun utente ha ancora votato.</div>`;
+        return;
+      }
+
+      box.innerHTML = adminCache.map((u, idx) => {
+        const initial = (u.nome || "U").charAt(0).toUpperCase();
+        const tag = u.username ? ` (${u.username})` : "";
+        const extremes = u.max && u.min
+          ? `Max: ${u.max.votoStr} (${soloTitolo(u.max.domanda)}) • Min: ${u.min.votoStr} (${soloTitolo(u.min.domanda)})`
+          : "";
+        const histHtml = u.history.map(h => {
+          const cls = h.diffStr.startsWith("+") ? "diff-pos" : h.diffStr.startsWith("-") ? "diff-neg" : "meta";
+          return `
+            <div class="bar-item">
+              <div class="bar-top">
+                <strong style="font-size:13px;">${soloTitolo(h.domanda)}</strong>
+                <span><strong>${h.votoStr}</strong> <span class="${cls}">(${h.diffStr})</span></span>
+              </div>
+              <div class="meta">Media: ${h.groupAvgStr}${h.commento ? ' • "' + h.commento + '"' : ""}</div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="admin-user-card">
+            <div class="admin-user-head" onclick="toggleAdminUser(${idx})">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div class="avatar" style="background:${avatarColor(u.nome)}">${initial}</div>
+                <div style="min-width:0;">
+                  <div style="font-weight:700; font-size:14px;">${u.nome}<span class="meta" style="font-weight:400;">${tag}</span></div>
+                  <div class="meta">${u.count} ${u.count === 1 ? "film votato" : "film votati"} • Media: ${u.avgStr}</div>
+                </div>
+              </div>
+              <div class="meta">▾</div>
+            </div>
+            <div id="adminUserDetails_${idx}" class="admin-user-details hidden">
+              <div class="meta" style="margin-bottom:6px;">ID: ${u.userId}${extremes ? "<br>" + extremes : ""}</div>
+              ${histHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderData(data) {
@@ -488,6 +615,7 @@
         }
         haptic("notify", "success");
         statsCache = null;
+        adminCache = null;
         renderData(data);
         mostraRisultati();
       } catch (err) {
@@ -625,6 +753,7 @@
     }
 
     caricaSondaggio(INITIAL_POLL_ID);
+    verificaAdmin();
   </script>
 </body>
 </html>
