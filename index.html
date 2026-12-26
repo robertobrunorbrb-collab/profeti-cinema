@@ -20,7 +20,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 12px 14px 28px;
+      padding: 12px 14px 96px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -148,13 +148,18 @@
       background: rgba(15, 23, 34, 0.96);
       backdrop-filter: blur(8px);
       border-top: 1px solid var(--line);
-      z-index: 100;
+      z-index: 999;
     }
-    body { padding-bottom: 84px; }
     .btn {
-      flex: 1; border: none; border-radius: 12px; padding: 12px;
-      font-size: 14px; font-weight: 600; cursor: pointer;
-      background: var(--accent); color: #fff;
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
     }
     .btn:disabled { opacity: 0.55; }
     .btn-secondary { background: #232e3c; color: var(--text); }
@@ -224,10 +229,7 @@
       <select id="pollSelector" class="hidden" onchange="caricaSondaggio(this.value)"></select>
     </div>
 
-    <div class="actions">
-        <button id="saveBtn" class="btn" onclick="salvaVoto()">Vota</button>
-        <button class="btn btn-secondary" onclick="mostraRisultati()">Risultati</button>
-      </div>
+    <div id="voteView">
       <div class="section-label">Seleziona il tuo voto (0,5 – 10)</div>
       <div id="voteOptions" class="poll-list"></div>
 
@@ -236,9 +238,9 @@
         <textarea id="commentInput" rows="2" maxlength="140" placeholder="Lascia un commento a caldo sul film..."></textarea>
       </div>
 
-      <div class="actions">
-        <button id="saveBtn" class="btn" onclick="salvaVoto()">Vota</button>
-        <button class="btn btn-secondary" onclick="mostraRisultati()">Risultati</button>
+      <div class="sticky-actions">
+        <button id="saveBtn" class="btn" type="button" onclick="salvaVoto()">Vota</button>
+        <button id="resultsBtn" class="btn btn-secondary" type="button" onclick="mostraRisultati()">Risultati</button>
       </div>
     </div>
 
@@ -250,10 +252,10 @@
       <div id="votersContainer" class="card"></div>
 
       <div class="actions">
-        <button class="btn btn-secondary" onclick="copiaRiepilogo()">📤 Copia riepilogo</button>
-        <button class="btn" onclick="scaricaCSV()">📥 CSV</button>
+        <button class="btn btn-secondary" type="button" onclick="copiaRiepilogo()">📤 Copia riepilogo</button>
+        <button class="btn" type="button" onclick="scaricaCSV()">📥 CSV</button>
       </div>
-      <button id="backToVoteBtn" class="link-btn" onclick="mostraVoto()">← Torna alla votazione</button>
+      <button id="backToVoteBtn" class="link-btn" type="button" onclick="mostraVoto()">← Torna alla votazione</button>
     </div>
   </div>
 
@@ -281,7 +283,11 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyzIeWmhuMPbxcDPmog-w2Dlfoe4Rk5QuvobWl8j-GrV4ZUmTr8AhIpUW25VXzklt-L9A/exec";
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.MainButton) tg.MainButton.hide();
+    }
 
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
     const USER_ID = tgUser ? String(tgUser.id) : "";
@@ -328,18 +334,6 @@
       return COLORS[sum % COLORS.length];
     }
 
-    function updateMainButton() {
-      if (!tg || !tg.MainButton) return;
-      const inVote = currentTab === "poll" && !document.getElementById("voteView").classList.contains("hidden");
-      if (inVote && currentData && !currentData.scaduto && selectedVote !== null) {
-        tg.MainButton.setText(mySavedVote !== null ? `Modifica voto (${fmt(selectedVote)})` : `Conferma voto (${fmt(selectedVote)})`);
-        tg.MainButton.show();
-      } else {
-        tg.MainButton.hide();
-      }
-    }
-    if (tg && tg.MainButton) tg.MainButton.onClick(() => salvaVoto());
-
     function switchTab(tab) {
       haptic("impact", "light");
       currentTab = tab;
@@ -349,7 +343,6 @@
       document.getElementById("pollTab").classList.toggle("hidden", tab !== "poll");
       document.getElementById("rankTab").classList.toggle("hidden", tab !== "rank");
       document.getElementById("profileTab").classList.toggle("hidden", tab !== "profile");
-      updateMainButton();
       if ((tab === "rank" || tab === "profile") && !statsCache) caricaStats();
     }
 
@@ -432,7 +425,7 @@
 
       renderVoteList();
       renderResults();
-      if (data.scaduto) mostraRisultati(); else updateMainButton();
+      if (data.scaduto) mostraRisultati(); else mostraVoto();
     }
 
     function renderVoteList() {
@@ -456,7 +449,6 @@
       haptic("impact", "light");
       selectedVote = v;
       renderVoteList();
-      updateMainButton();
     }
 
     async function salvaVoto() {
@@ -473,7 +465,6 @@
       const btn = document.getElementById("saveBtn");
       btn.disabled = true;
       btn.textContent = "Salvataggio...";
-      if (tg && tg.MainButton) tg.MainButton.showProgress();
 
       try {
         const commento = document.getElementById("commentInput").value.trim();
@@ -489,8 +480,8 @@
         const res = await fetch(`${API_URL}?${q.toString()}`);
         const data = await res.json();
         btn.disabled = false;
-        if (tg && tg.MainButton) tg.MainButton.hideProgress();
         if (data.error) {
+          btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
           haptic("notify", "error");
           alert("Errore: " + data.error);
           return;
@@ -501,7 +492,7 @@
         mostraRisultati();
       } catch (err) {
         btn.disabled = false;
-        if (tg && tg.MainButton) tg.MainButton.hideProgress();
+        btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
         haptic("notify", "error");
         alert("Errore salvataggio: " + err.message);
       }
@@ -595,15 +586,15 @@
     }
 
     function mostraRisultati() {
+      haptic("impact", "light");
       document.getElementById("voteView").classList.add("hidden");
       document.getElementById("resultsView").classList.remove("hidden");
-      updateMainButton();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function mostraVoto() {
       document.getElementById("resultsView").classList.add("hidden");
       document.getElementById("voteView").classList.remove("hidden");
-      updateMainButton();
     }
 
     function copiaRiepilogo() {
