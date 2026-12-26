@@ -244,6 +244,7 @@
           <div class="eyebrow">🎬 I Profeti del cinema</div>
           <h1 id="pollTitle" class="title"></h1>
           <div id="pollInfo" class="info hidden"></div>
+          <div id="pollProposer" class="info hidden"></div>
           <div id="pollMeta" class="meta"></div>
           <div id="myVoteBadge" class="badge hidden"></div>
           <div id="closedBadge" class="badge badge-closed hidden">🔒 Votazioni chiuse</div>
@@ -298,6 +299,10 @@
         <div class="stat-box"><div id="statAvg" class="stat-val">—</div><div class="stat-lbl">La tua media</div></div>
       </div>
       <div id="statExtremes" class="meta"></div>
+    </div>
+    <div id="proposedSection" class="hidden">
+      <div class="section-label">Film proposti da te</div>
+      <div id="proposedContainer" class="card"></div>
     </div>
     <div class="section-label">I tuoi voti (confronto con la media)</div>
     <div id="historyContainer" class="card"></div>
@@ -391,12 +396,20 @@
       if (!USER_ID) return;
       try {
         const res = await fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`);
-        statsCache = await res.json();
-        if (statsCache && statsCache.isAdmin) {
-          document.getElementById("tabAdmin").classList.remove("hidden");
-          document.getElementById("tabsBar").classList.add("has-admin");
+        const data = await res.json();
+        if (data && !data.error) {
+          statsCache = data;
+          if (data.isAdmin) {
+            document.getElementById("tabAdmin").classList.remove("hidden");
+            document.getElementById("tabsBar").classList.add("has-admin");
+          }
+          if (currentTab === "rank" || currentTab === "profile") {
+            renderStats();
+          }
         }
-      } catch (e) {}
+      } catch (e) {
+        statsCache = null;
+      }
     }
 
     async function caricaSondaggio(pollId) {
@@ -466,6 +479,9 @@
         const extremes = u.max && u.min
           ? `Max: ${u.max.votoStr} (${soloTitolo(u.max.domanda)}) • Min: ${u.min.votoStr} (${soloTitolo(u.min.domanda)})`
           : "";
+        const propHtml = (u.proposti && u.proposti.length)
+          ? `<div class="meta" style="margin:6px 0;"><strong>Proposti (${u.proposti.length}):</strong> ${u.proposti.map(p => `${soloTitolo(p.domanda)} (⭐ ${p.avgStr})`).join(", ")}</div>`
+          : "";
         const histHtml = u.history.map(h => {
           const cls = h.diffStr.startsWith("+") ? "diff-pos" : h.diffStr.startsWith("-") ? "diff-neg" : "meta";
           return `
@@ -486,13 +502,14 @@
                 <div class="avatar" style="background:${avatarColor(u.nome)}">${initial}</div>
                 <div style="min-width:0;">
                   <div style="font-weight:700; font-size:14px;">${u.nome}<span class="meta" style="font-weight:400;">${tag}</span></div>
-                  <div class="meta">${u.count} ${u.count === 1 ? "film votato" : "film votati"} • Media: ${u.avgStr}</div>
+                  <div class="meta">${u.count} ${u.count === 1 ? "film votato" : "film votati"} • Media: ${u.avgStr}${(u.proposti && u.proposti.length) ? " • " + u.proposti.length + " proposti" : ""}</div>
                 </div>
               </div>
               <div class="meta">▾</div>
             </div>
             <div id="adminUserDetails_${idx}" class="admin-user-details hidden">
               <div class="meta" style="margin-bottom:6px;">ID: ${u.userId}${extremes ? "<br>" + extremes : ""}</div>
+              ${propHtml}
               ${histHtml}
             </div>
           </div>
@@ -518,6 +535,14 @@
       const infoEl = document.getElementById("pollInfo");
       if (data.info) { infoEl.textContent = data.info; infoEl.classList.remove("hidden"); }
       else infoEl.classList.add("hidden");
+
+      const propEl = document.getElementById("pollProposer");
+      if (data.propositore) {
+        propEl.textContent = `👤 Proposto da: ${data.propositore}`;
+        propEl.classList.remove("hidden");
+      } else {
+        propEl.classList.add("hidden");
+      }
 
       document.getElementById("pollMeta").textContent = `👥 ${data.count} votanti  •  ⭐ Media: ${data.avgStr}`;
       document.getElementById("closedBadge").classList.toggle("hidden", !data.scaduto);
@@ -679,7 +704,7 @@
               <div class="rank-pos">${medal}</div>
               <div style="min-width:0; flex:1;">
                 <div style="font-weight:600; font-size:14px;">${soloTitolo(f.domanda)}</div>
-                <div class="meta">${f.count} ${f.count === 1 ? "voto" : "voti"}${f.info ? " • " + f.info : ""}</div>
+                <div class="meta">${f.count} ${f.count === 1 ? "voto" : "voti"}${f.propositore ? " • 👤 " + f.propositore : ""}${f.info ? " • " + f.info : ""}</div>
               </div>
               <div class="rank-avg">${f.avgStr}</div>
             </div>
@@ -689,9 +714,12 @@
 
       document.getElementById("profileName").textContent = USER_NAME;
       const p = statsCache ? statsCache.profilo : null;
+      const propSec = document.getElementById("proposedSection");
+      const propBox = document.getElementById("proposedContainer");
       if (!p) {
         document.getElementById("statCount").textContent = "—";
         document.getElementById("statAvg").textContent = "—";
+        propSec.classList.add("hidden");
         document.getElementById("historyContainer").innerHTML = `<div class="meta">Apri la Mini App da Telegram per vedere il tuo profilo.</div>`;
         return;
       }
@@ -700,6 +728,22 @@
       document.getElementById("statExtremes").textContent = p.max && p.min
         ? `Più alto: ${p.max.votoStr} (${soloTitolo(p.max.domanda)}) • Più basso: ${p.min.votoStr} (${soloTitolo(p.min.domanda)})`
         : "";
+
+      if (p.proposti && p.proposti.length) {
+        propSec.classList.remove("hidden");
+        propBox.innerHTML = p.proposti.map(f => `
+          <div class="rank-row" onclick="switchTab('poll'); caricaSondaggio('${f.pollId}');">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:600; font-size:14px;">${soloTitolo(f.domanda)}</div>
+              <div class="meta">${f.count} ${f.count === 1 ? "voto" : "voti"} ricevuti</div>
+            </div>
+            <div class="rank-avg">${f.avgStr}</div>
+          </div>
+        `).join("");
+      } else {
+        propSec.classList.add("hidden");
+      }
+
       document.getElementById("historyContainer").innerHTML = p.history.length
         ? p.history.map(h => {
             const cls = h.diffStr.startsWith("+") ? "diff-pos" : h.diffStr.startsWith("-") ? "diff-neg" : "meta";
