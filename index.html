@@ -16,6 +16,7 @@
       --accent-soft: rgba(46, 166, 255, 0.16);
       --green: #4cd964;
       --red: #ff5c5c;
+      --gold: #fbbf24;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -109,57 +110,108 @@
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       outline: none;
     }
     .search-input:focus { border-color: var(--accent); }
-    .table-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 0;
+
+    /* STILE CARD SCHEDA TECNICA (come il template del bot) */
+    .card-film {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      color: #f3f4f6;
     }
-    .scheda-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      min-width: 340px;
+    .card-film-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
     }
-    .scheda-table th {
-      text-align: left;
-      font-size: 11px;
+    .card-film-poster {
+      width: 108px;
+      height: 162px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #1f2937;
+    }
+    .card-film-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-film-title {
+      font-size: 18px;
       font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 6px 0;
+      line-height: 1.2;
+    }
+    .card-film-divider {
+      width: 48px;
+      height: 3px;
+      background: #f59e0b;
+      border-radius: 2px;
+      margin-bottom: 10px;
+    }
+    .card-film-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--line);
-      background: #101924;
-      white-space: nowrap;
+      color: #9ca3af;
+      margin-top: 7px;
     }
-    .scheda-table td {
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: middle;
-    }
-    .scheda-table tr:last-child td { border-bottom: none; }
-    .scheda-table tbody tr { cursor: pointer; }
-    .scheda-table tbody tr:active { background: var(--accent-soft); }
-    .col-center { text-align: center !important; }
-    .col-media {
-      text-align: center !important;
-      font-weight: 700;
-      color: var(--accent);
-      white-space: nowrap;
-    }
-    .film-cell {
-      font-weight: 600;
-      color: var(--text);
-      line-height: 1.25;
-    }
-    .prop-cell {
-      color: var(--muted);
+    .card-film-val {
       font-size: 12px;
+      color: #f3f4f6;
+      line-height: 1.3;
+      margin-top: 1px;
     }
+    .card-film-val.gold {
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .card-film-footer {
+      margin-top: 10px;
+      background: #1f2937;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-film-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .card-film-btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: #1f2937;
+      color: #f3f4f6;
+      border: 1px solid #374151;
+      cursor: pointer;
+    }
+    .card-film-btn.primary {
+      background: rgba(46, 166, 255, 0.16);
+      color: #2ea6ff;
+      border-color: rgba(46, 166, 255, 0.35);
+    }
+
     .poll-list {
       background: var(--card);
       border-radius: 14px;
@@ -343,25 +395,11 @@
     </div>
   </div>
 
-  <!-- TAB 2: TABELLA SCHEDE TECNICHE -->
+  <!-- TAB 2: SCHEDE TECNICHE (stile card bot) -->
   <div id="schedeTab" class="hidden">
-    <div class="section-label">Tabella film, votanti, media e propositore</div>
-    <input id="schedeSearch" type="text" class="search-input" placeholder="🔍 Cerca titolo o propositore..." oninput="renderSchedeTable()">
-    <div class="card table-wrap">
-      <table class="scheda-table">
-        <thead>
-          <tr>
-            <th>Film</th>
-            <th>Propositore</th>
-            <th class="col-center">Votanti</th>
-            <th class="col-center">Media</th>
-          </tr>
-        </thead>
-        <tbody id="schedeTableBody">
-          <tr><td colspan="4" class="meta col-center">Caricamento...</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <div class="section-label">Schede Tecniche Film</div>
+    <input id="schedeSearch" type="text" class="search-input" placeholder="🔍 Cerca titolo, regista o propositore..." oninput="renderSchedeCards()">
+    <div id="schedeCardsContainer"></div>
   </div>
 
   <!-- TAB 3: CLASSIFICA -->
@@ -473,7 +511,7 @@
       if (tab === "schede" || tab === "rank" || tab === "profile") {
         if (statsCache) {
           renderStats();
-          renderSchedeTable();
+          renderSchedeCards();
         } else {
           caricaStats();
         }
@@ -494,7 +532,7 @@
           }
           if (currentTab === "rank" || currentTab === "profile" || currentTab === "schede") {
             renderStats();
-            renderSchedeTable();
+            renderSchedeCards();
           }
         }
       } catch (e) {
@@ -517,7 +555,7 @@
     async function caricaStats() {
       document.getElementById("rankContainer").innerHTML = `<div class="meta">Caricamento classifica...</div>`;
       document.getElementById("historyContainer").innerHTML = `<div class="meta">Caricamento profilo...</div>`;
-      document.getElementById("schedeTableBody").innerHTML = `<tr><td colspan="4" class="meta col-center">Caricamento tabella...</td></tr>`;
+      document.getElementById("schedeCardsContainer").innerHTML = `<div class="card meta">Caricamento schede tecniche...</div>`;
       try {
         const res = await fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`);
         statsCache = await res.json();
@@ -526,40 +564,79 @@
           document.getElementById("tabsBar").classList.add("has-admin");
         }
         renderStats();
-        renderSchedeTable();
+        renderSchedeCards();
       } catch (err) {
         document.getElementById("rankContainer").innerHTML = `<div class="meta">Errore caricamento.</div>`;
-        document.getElementById("schedeTableBody").innerHTML = `<tr><td colspan="4" class="meta col-center">Errore caricamento.</td></tr>`;
+        document.getElementById("schedeCardsContainer").innerHTML = `<div class="card meta">Errore caricamento schede.</div>`;
       }
     }
 
-    function renderSchedeTable() {
-      const tbody = document.getElementById("schedeTableBody");
-      if (!statsCache || !statsCache.classifica || !statsCache.classifica.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="meta col-center">Nessun film ancora votato.</td></tr>`;
+    function renderSchedeCards() {
+      const box = document.getElementById("schedeCardsContainer");
+      const lista = (statsCache && statsCache.classifica) ? statsCache.classifica : [];
+
+      if (!lista.length) {
+        box.innerHTML = `<div class="card meta">Nessun film ancora votato.</div>`;
         return;
       }
 
       const q = (document.getElementById("schedeSearch").value || "").toLowerCase().trim();
-      const rows = statsCache.classifica.filter(f => {
+      const rows = lista.filter(f => {
         if (!q) return true;
         return soloTitolo(f.domanda).toLowerCase().includes(q)
-          || (f.propositore || "").toLowerCase().includes(q);
+          || (f.propositore || "").toLowerCase().includes(q)
+          || (f.regista || "").toLowerCase().includes(q);
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="meta col-center">Nessun risultato per "${q}".</td></tr>`;
+        box.innerHTML = `<div class="card meta">Nessun risultato per "${q}".</div>`;
         return;
       }
 
-      tbody.innerHTML = rows.map(f => `
-        <tr onclick="switchTab('poll'); caricaSondaggio('${f.pollId}');">
-          <td class="film-cell">${soloTitolo(f.domanda)}</td>
-          <td class="prop-cell">${f.propositore || "—"}</td>
-          <td class="col-center">${f.count}</td>
-          <td class="col-media">⭐ ${f.avgStr}</td>
-        </tr>
-      `).join("");
+      box.innerHTML = rows.map(f => {
+        const titolo = soloTitolo(f.domanda);
+        const posterHtml = f.posterUrl
+          ? `<img class="card-film-poster" src="${f.posterUrl}" alt="${titolo}">`
+          : `<div class="card-film-poster"></div>`;
+
+        const imdbBtn = f.imdbLink && f.imdbLink.startsWith("http")
+          ? `<a class="card-film-btn" href="${f.imdbLink}" target="_blank" rel="noopener">🔗 Scheda IMDb</a>`
+          : "";
+        const watchBtn = f.watchLink && f.watchLink.startsWith("http")
+          ? `<a class="card-film-btn primary" href="${f.watchLink}" target="_blank" rel="noopener">▶️ Guarda il film</a>`
+          : "";
+
+        return `
+          <div class="card-film">
+            <div class="card-film-top">
+              ${posterHtml}
+              <div class="card-film-body">
+                <div class="card-film-title">${titolo}${f.anno ? " (" + f.anno + ")" : ""}</div>
+                <div class="card-film-divider"></div>
+
+                ${f.regista ? `<div class="card-film-label">REGIA</div><div class="card-film-val">${f.regista}</div>` : ""}
+                ${f.sceneggiatori ? `<div class="card-film-label">SCENEGGIATURA</div><div class="card-film-val">${f.sceneggiatori}</div>` : ""}
+
+                <div class="card-film-label">DURATA  •  VOTO IMDb</div>
+                <div class="card-film-val gold">${f.durata || "—"}   •   ⭐ ${f.imdbRating || "—"}</div>
+
+                ${f.streaming ? `<div class="card-film-label">DOVE TROVARLO</div><div class="card-film-val">${f.streaming}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="card-film-footer">
+              <span>👥 ${f.count} votanti  •  ⭐ Media: ${f.avgStr}</span>
+              <span>👤 ${f.propositore || "—"}</span>
+            </div>
+
+            <div class="card-film-actions">
+              ${imdbBtn}
+              ${watchBtn}
+              <button class="card-film-btn primary" type="button" onclick="switchTab('poll'); caricaSondaggio('${f.pollId}');">🎬 Apri sondaggio</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     async function caricaAdminUsers() {
