@@ -468,6 +468,7 @@
     let mySavedComment = "";
     let statsCache = null;
     let adminCache = null;
+    let schedeCache = null;
 
     function haptic(type, val) {
       try {
@@ -508,13 +509,13 @@
       document.getElementById("profileTab").classList.toggle("hidden", tab !== "profile");
       document.getElementById("adminTab").classList.toggle("hidden", tab !== "admin");
 
-      if (tab === "schede" || tab === "rank" || tab === "profile") {
-        if (statsCache) {
-          renderStats();
-          renderSchedeCards();
-        } else {
-          caricaStats();
-        }
+      if (tab === "schede") {
+        if (schedeCache) renderSchedeCards();
+        else caricaSchede();
+      }
+      if (tab === "rank" || tab === "profile") {
+        if (statsCache) renderStats();
+        else caricaStats();
       }
       if (tab === "admin" && !adminCache) caricaAdminUsers();
     }
@@ -530,10 +531,8 @@
             document.getElementById("tabAdmin").classList.remove("hidden");
             document.getElementById("tabsBar").classList.add("has-admin");
           }
-          if (currentTab === "rank" || currentTab === "profile" || currentTab === "schede") {
-            renderStats();
-            renderSchedeCards();
-          }
+          if (currentTab === "rank" || currentTab === "profile") renderStats();
+          if (currentTab === "schede" && schedeCache) renderSchedeCards();
         }
       } catch (e) {
         statsCache = null;
@@ -555,7 +554,6 @@
     async function caricaStats() {
       document.getElementById("rankContainer").innerHTML = `<div class="meta">Caricamento classifica...</div>`;
       document.getElementById("historyContainer").innerHTML = `<div class="meta">Caricamento profilo...</div>`;
-      document.getElementById("schedeCardsContainer").innerHTML = `<div class="card meta">Caricamento schede tecniche...</div>`;
       try {
         const res = await fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`);
         statsCache = await res.json();
@@ -564,28 +562,47 @@
           document.getElementById("tabsBar").classList.add("has-admin");
         }
         renderStats();
-        renderSchedeCards();
       } catch (err) {
         document.getElementById("rankContainer").innerHTML = `<div class="meta">Errore caricamento.</div>`;
-        document.getElementById("schedeCardsContainer").innerHTML = `<div class="card meta">Errore caricamento schede.</div>`;
+      }
+    }
+
+    async function caricaSchede() {
+      const box = document.getElementById("schedeCardsContainer");
+      box.innerHTML = `<div class="card meta">Caricamento schede tecniche...</div>`;
+      try {
+        const [resSchede, resStats] = await Promise.all([
+          fetch(`${API_URL}?action=schede`),
+          statsCache ? Promise.resolve(null) : fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`)
+        ]);
+        const dataSchede = await resSchede.json();
+        schedeCache = (dataSchede && dataSchede.schede) ? dataSchede.schede : [];
+        if (resStats) statsCache = await resStats.json();
+        renderSchedeCards();
+      } catch (err) {
+        box.innerHTML = `<div class="card meta">Errore caricamento schede: ${err.message}</div>`;
       }
     }
 
     function renderSchedeCards() {
       const box = document.getElementById("schedeCardsContainer");
-      const lista = (statsCache && statsCache.classifica) ? statsCache.classifica : [];
-
-      if (!lista.length) {
-        box.innerHTML = `<div class="card meta">Nessun film ancora votato.</div>`;
+      if (!schedeCache) {
+        caricaSchede();
+        return;
+      }
+      if (!schedeCache.length) {
+        box.innerHTML = `<div class="card meta">Nessuna scheda tecnica presente.</div>`;
         return;
       }
 
       const q = (document.getElementById("schedeSearch").value || "").toLowerCase().trim();
-      const rows = lista.filter(f => {
+      const classifica = (statsCache && statsCache.classifica) ? statsCache.classifica : [];
+
+      const rows = schedeCache.filter(s => {
         if (!q) return true;
-        return soloTitolo(f.domanda).toLowerCase().includes(q)
-          || (f.propositore || "").toLowerCase().includes(q)
-          || (f.regista || "").toLowerCase().includes(q);
+        return (s.titolo || "").toLowerCase().includes(q)
+          || (s.regista || "").toLowerCase().includes(q)
+          || (s.propositore || "").toLowerCase().includes(q);
       });
 
       if (!rows.length) {
@@ -593,17 +610,25 @@
         return;
       }
 
-      box.innerHTML = rows.map(f => {
-        const titolo = soloTitolo(f.domanda);
-        const posterHtml = f.posterUrl
-          ? `<img class="card-film-poster" src="${f.posterUrl}" alt="${titolo}">`
+      box.innerHTML = rows.map(s => {
+        const titoloNorm = (s.titolo || "").toLowerCase().trim();
+        const match = classifica.find(f => soloTitolo(f.domanda).toLowerCase().trim().includes(titoloNorm));
+        const count = match ? match.count : 0;
+        const avgStr = match ? match.avgStr : "—";
+        const pollId = match ? match.pollId : "";
+
+        const posterHtml = s.posterUrl
+          ? `<img class="card-film-poster" src="${s.posterUrl}" alt="${s.titolo}">`
           : `<div class="card-film-poster"></div>`;
 
-        const imdbBtn = f.imdbLink && f.imdbLink.startsWith("http")
-          ? `<a class="card-film-btn" href="${f.imdbLink}" target="_blank" rel="noopener">🔗 Scheda IMDb</a>`
+        const imdbBtn = s.imdbLink && s.imdbLink.startsWith("http")
+          ? `<a class="card-film-btn" href="${s.imdbLink}" target="_blank" rel="noopener">🔗 Scheda IMDb</a>`
           : "";
-        const watchBtn = f.watchLink && f.watchLink.startsWith("http")
-          ? `<a class="card-film-btn primary" href="${f.watchLink}" target="_blank" rel="noopener">▶️ Guarda il film</a>`
+        const watchBtn = s.watchLink && s.watchLink.startsWith("http")
+          ? `<a class="card-film-btn primary" href="${s.watchLink}" target="_blank" rel="noopener">▶️ Guarda il film</a>`
+          : "";
+        const pollBtn = pollId
+          ? `<button class="card-film-btn primary" type="button" onclick="switchTab('poll'); caricaSondaggio('${pollId}');">🎬 Apri sondaggio</button>`
           : "";
 
         return `
@@ -611,29 +636,25 @@
             <div class="card-film-top">
               ${posterHtml}
               <div class="card-film-body">
-                <div class="card-film-title">${titolo}${f.anno ? " (" + f.anno + ")" : ""}</div>
+                <div class="card-film-title">${s.titolo}${s.anno ? " (" + s.anno + ")" : ""}</div>
                 <div class="card-film-divider"></div>
 
-                ${f.regista ? `<div class="card-film-label">REGIA</div><div class="card-film-val">${f.regista}</div>` : ""}
-                ${f.sceneggiatori ? `<div class="card-film-label">SCENEGGIATURA</div><div class="card-film-val">${f.sceneggiatori}</div>` : ""}
+                ${s.regista ? `<div class="card-film-label">REGIA</div><div class="card-film-val">${s.regista}</div>` : ""}
+                ${s.sceneggiatori ? `<div class="card-film-label">SCENEGGIATURA</div><div class="card-film-val">${s.sceneggiatori}</div>` : ""}
 
                 <div class="card-film-label">DURATA  •  VOTO IMDb</div>
-                <div class="card-film-val gold">${f.durata || "—"}   •   ⭐ ${f.imdbRating || "—"}</div>
+                <div class="card-film-val gold">${s.durata || "—"}   •   ⭐ ${s.imdbRating || "—"}</div>
 
-                ${f.streaming ? `<div class="card-film-label">DOVE TROVARLO</div><div class="card-film-val">${f.streaming}</div>` : ""}
+                ${s.streaming ? `<div class="card-film-label">DOVE TROVARLO</div><div class="card-film-val">${s.streaming}</div>` : ""}
               </div>
             </div>
 
             <div class="card-film-footer">
-              <span>👥 ${f.count} votanti  •  ⭐ Media: ${f.avgStr}</span>
-              <span>👤 ${f.propositore || "—"}</span>
+              <span>👥 ${count} votanti  •  ⭐ Media: ${avgStr}</span>
+              <span>👤 ${s.propositore || "—"}</span>
             </div>
 
-            <div class="card-film-actions">
-              ${imdbBtn}
-              ${watchBtn}
-              <button class="card-film-btn primary" type="button" onclick="switchTab('poll'); caricaSondaggio('${f.pollId}');">🎬 Apri sondaggio</button>
-            </div>
+            ${(imdbBtn || watchBtn || pollBtn) ? `<div class="card-film-actions">${imdbBtn}${watchBtn}${pollBtn}</div>` : ""}
           </div>
         `;
       }).join("");
