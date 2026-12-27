@@ -28,7 +28,7 @@
     }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -37,17 +37,20 @@
       gap: 4px;
     }
     .tabs.has-admin {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
     .tab-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 8px 6px;
+      padding: 8px 4px;
       border-radius: 9px;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .tab-btn.active {
       background: var(--accent-soft);
@@ -97,6 +100,65 @@
       text-transform: uppercase;
       color: var(--muted);
       margin: 14px 4px 8px;
+    }
+    .search-input {
+      width: 100%;
+      background: #101924;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0;
+    }
+    .scheda-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 340px;
+    }
+    .scheda-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #101924;
+      white-space: nowrap;
+    }
+    .scheda-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    .scheda-table tr:last-child td { border-bottom: none; }
+    .scheda-table tbody tr { cursor: pointer; }
+    .scheda-table tbody tr:active { background: var(--accent-soft); }
+    .col-center { text-align: center !important; }
+    .col-media {
+      text-align: center !important;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .film-cell {
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .prop-cell {
+      color: var(--muted);
+      font-size: 12px;
     }
     .poll-list {
       background: var(--card);
@@ -192,10 +254,7 @@
     .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .diff-pos { color: var(--green); font-weight: 700; font-size: 12px; }
     .diff-neg { color: var(--red); font-weight: 700; font-size: 12px; }
-    .admin-user-card {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--line);
-    }
+    .admin-user-card { padding: 12px 0; border-bottom: 1px solid var(--line); }
     .admin-user-card:last-child { border-bottom: none; }
     .admin-user-head {
       display: flex;
@@ -227,7 +286,8 @@
 </head>
 <body>
   <div id="tabsBar" class="tabs">
-    <button id="tabPoll" class="tab-btn active" onclick="switchTab('poll')">🎬 Sondaggio</button>
+    <button id="tabPoll" class="tab-btn active" onclick="switchTab('poll')">🎬 Vota</button>
+    <button id="tabSchede" class="tab-btn" onclick="switchTab('schede')">📋 Schede</button>
     <button id="tabRank" class="tab-btn" onclick="switchTab('rank')">🏆 Classifica</button>
     <button id="tabProfile" class="tab-btn" onclick="switchTab('profile')">👤 Profilo</button>
     <button id="tabAdmin" class="tab-btn hidden" onclick="switchTab('admin')">👑 Admin</button>
@@ -283,13 +343,34 @@
     </div>
   </div>
 
-  <!-- TAB 2: CLASSIFICA -->
+  <!-- TAB 2: TABELLA SCHEDE TECNICHE -->
+  <div id="schedeTab" class="hidden">
+    <div class="section-label">Tabella film, votanti, media e propositore</div>
+    <input id="schedeSearch" type="text" class="search-input" placeholder="🔍 Cerca titolo o propositore..." oninput="renderSchedeTable()">
+    <div class="card table-wrap">
+      <table class="scheda-table">
+        <thead>
+          <tr>
+            <th>Film</th>
+            <th>Propositore</th>
+            <th class="col-center">Votanti</th>
+            <th class="col-center">Media</th>
+          </tr>
+        </thead>
+        <tbody id="schedeTableBody">
+          <tr><td colspan="4" class="meta col-center">Caricamento...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: CLASSIFICA -->
   <div id="rankTab" class="hidden">
     <div class="section-label">Classifica generale dei film</div>
     <div id="rankContainer" class="card"></div>
   </div>
 
-  <!-- TAB 3: PROFILO -->
+  <!-- TAB 4: PROFILO -->
   <div id="profileTab" class="hidden">
     <div class="card">
       <div class="eyebrow">Il tuo profilo Cineforum</div>
@@ -308,7 +389,7 @@
     <div id="historyContainer" class="card"></div>
   </div>
 
-  <!-- TAB 4: ADMIN (TUTTI I PROFILI) -->
+  <!-- TAB 5: ADMIN (TUTTI I PROFILI) -->
   <div id="adminTab" class="hidden">
     <div class="card">
       <div class="eyebrow">Pannello Amministratore</div>
@@ -378,16 +459,24 @@
       haptic("impact", "light");
       currentTab = tab;
       document.getElementById("tabPoll").classList.toggle("active", tab === "poll");
+      document.getElementById("tabSchede").classList.toggle("active", tab === "schede");
       document.getElementById("tabRank").classList.toggle("active", tab === "rank");
       document.getElementById("tabProfile").classList.toggle("active", tab === "profile");
       document.getElementById("tabAdmin").classList.toggle("active", tab === "admin");
+
       document.getElementById("pollTab").classList.toggle("hidden", tab !== "poll");
+      document.getElementById("schedeTab").classList.toggle("hidden", tab !== "schede");
       document.getElementById("rankTab").classList.toggle("hidden", tab !== "rank");
       document.getElementById("profileTab").classList.toggle("hidden", tab !== "profile");
       document.getElementById("adminTab").classList.toggle("hidden", tab !== "admin");
-      if (tab === "rank" || tab === "profile") {
-        if (statsCache) renderStats();
-        else caricaStats();
+
+      if (tab === "schede" || tab === "rank" || tab === "profile") {
+        if (statsCache) {
+          renderStats();
+          renderSchedeTable();
+        } else {
+          caricaStats();
+        }
       }
       if (tab === "admin" && !adminCache) caricaAdminUsers();
     }
@@ -403,8 +492,9 @@
             document.getElementById("tabAdmin").classList.remove("hidden");
             document.getElementById("tabsBar").classList.add("has-admin");
           }
-          if (currentTab === "rank" || currentTab === "profile") {
+          if (currentTab === "rank" || currentTab === "profile" || currentTab === "schede") {
             renderStats();
+            renderSchedeTable();
           }
         }
       } catch (e) {
@@ -427,6 +517,7 @@
     async function caricaStats() {
       document.getElementById("rankContainer").innerHTML = `<div class="meta">Caricamento classifica...</div>`;
       document.getElementById("historyContainer").innerHTML = `<div class="meta">Caricamento profilo...</div>`;
+      document.getElementById("schedeTableBody").innerHTML = `<tr><td colspan="4" class="meta col-center">Caricamento tabella...</td></tr>`;
       try {
         const res = await fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`);
         statsCache = await res.json();
@@ -435,9 +526,40 @@
           document.getElementById("tabsBar").classList.add("has-admin");
         }
         renderStats();
+        renderSchedeTable();
       } catch (err) {
         document.getElementById("rankContainer").innerHTML = `<div class="meta">Errore caricamento.</div>`;
+        document.getElementById("schedeTableBody").innerHTML = `<tr><td colspan="4" class="meta col-center">Errore caricamento.</td></tr>`;
       }
+    }
+
+    function renderSchedeTable() {
+      const tbody = document.getElementById("schedeTableBody");
+      if (!statsCache || !statsCache.classifica || !statsCache.classifica.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="meta col-center">Nessun film ancora votato.</td></tr>`;
+        return;
+      }
+
+      const q = (document.getElementById("schedeSearch").value || "").toLowerCase().trim();
+      const rows = statsCache.classifica.filter(f => {
+        if (!q) return true;
+        return soloTitolo(f.domanda).toLowerCase().includes(q)
+          || (f.propositore || "").toLowerCase().includes(q);
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="meta col-center">Nessun risultato per "${q}".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(f => `
+        <tr onclick="switchTab('poll'); caricaSondaggio('${f.pollId}');">
+          <td class="film-cell">${soloTitolo(f.domanda)}</td>
+          <td class="prop-cell">${f.propositore || "—"}</td>
+          <td class="col-center">${f.count}</td>
+          <td class="col-media">⭐ ${f.avgStr}</td>
+        </tr>
+      `).join("");
     }
 
     async function caricaAdminUsers() {
