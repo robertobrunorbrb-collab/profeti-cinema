@@ -650,7 +650,7 @@
             </div>
 
             <div class="card-film-footer">
-              <span>👥 ${count} votanti  •  ⭐ Media: ${avgStr}</span>
+              <span>${s.dataDiscussione ? "📅 " + s.dataDiscussione + "  •  " : ""}👥 ${count} votanti  •  ⭐ ${avgStr}</span>
               <span>👤 ${s.propositore || "—"}</span>
             </div>
 
