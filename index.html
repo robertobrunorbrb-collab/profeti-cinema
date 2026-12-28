@@ -190,11 +190,13 @@
     }
     .card-film-actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-top: 10px;
     }
     .card-film-btn {
       flex: 1;
+      min-width: 110px;
       text-align: center;
       text-decoration: none;
       font-size: 12px;
@@ -468,7 +470,7 @@
     let mySavedComment = "";
     let statsCache = null;
     let adminCache = null;
-    let schedeCache = null;
+    let schedeCache = null; // oggetto { schede: [], utenti: [] }
 
     function haptic(type, val) {
       try {
@@ -576,7 +578,10 @@
           statsCache ? Promise.resolve(null) : fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`)
         ]);
         const dataSchede = await resSchede.json();
-        schedeCache = (dataSchede && dataSchede.schede) ? dataSchede.schede : [];
+        schedeCache = {
+          schede: (dataSchede && dataSchede.schede) ? dataSchede.schede : [],
+          utenti: (dataSchede && dataSchede.utenti) ? dataSchede.utenti : []
+        };
         if (resStats) statsCache = await resStats.json();
         renderSchedeCards();
       } catch (err) {
@@ -590,7 +595,8 @@
         caricaSchede();
         return;
       }
-      if (!schedeCache.length) {
+      const lista = schedeCache.schede || [];
+      if (!lista.length) {
         box.innerHTML = `<div class="card meta">Nessuna scheda tecnica presente.</div>`;
         return;
       }
@@ -598,7 +604,7 @@
       const q = (document.getElementById("schedeSearch").value || "").toLowerCase().trim();
       const classifica = (statsCache && statsCache.classifica) ? statsCache.classifica : [];
 
-      const rows = schedeCache.filter(s => {
+      const rows = lista.filter(s => {
         if (!q) return true;
         return (s.titolo || "").toLowerCase().includes(q)
           || (s.regista || "").toLowerCase().includes(q)
@@ -610,7 +616,10 @@
         return;
       }
 
-box.innerHTML = rows.map((s, idx) => {
+      const isUserAdmin = statsCache && statsCache.isAdmin;
+      const utentiList = schedeCache.utenti || [];
+
+      box.innerHTML = rows.map((s, idx) => {
         const titoloNorm = (s.titolo || "").toLowerCase().trim();
         const match = classifica.find(f => soloTitolo(f.domanda).toLowerCase().trim().includes(titoloNorm));
         const count = match ? match.count : 0;
@@ -632,18 +641,26 @@ box.innerHTML = rows.map((s, idx) => {
           ? `<button class="card-film-btn primary" type="button" onclick="switchTab('poll'); caricaSondaggio('${pollId}');">🎬 Apri sondaggio</button>`
           : "";
 
-        const isUserAdmin = statsCache && statsCache.isAdmin;
         const dataIso = (s.dataDiscussione && s.dataDiscussione.includes("/"))
           ? s.dataDiscussione.split("/").reverse().join("-")
           : "";
         const editBtn = isUserAdmin
           ? `<button class="card-film-btn" type="button" onclick="toggleEditScheda(${idx})">✏️ Modifica</button>`
           : "";
+
+        const optionsHtml = utentiList.map(u => {
+          const sel = String(u.userId) === String(s.propositoreId) ? "selected" : "";
+          return `<option value="${u.userId}" data-nome="${u.nome.replace(/"/g, '&quot;')}" ${sel}>${u.nome}</option>`;
+        }).join("");
+
         const editForm = isUserAdmin
           ? `
             <div id="editSchedaBox_${idx}" class="hidden" style="margin-top:10px; padding:10px; background:#0f1722; border:1px solid #374151; border-radius:10px;">
               <div class="card-film-label" style="margin-top:0;">PROPOSITORE</div>
-              <input id="editProp_${idx}" type="text" class="search-input" style="margin:4px 0 8px; padding:8px 10px;" value="${(s.propositore || "").replace(/"/g, '&quot;')}">
+              <select id="editProp_${idx}" class="search-input" style="margin:4px 0 8px; padding:8px 10px;">
+                <option value="">— Seleziona utente —</option>
+                ${optionsHtml}
+              </select>
               <div class="card-film-label">DATA DISCUSSIONE</div>
               <input id="editData_${idx}" type="date" class="search-input" style="margin:4px 0 10px; padding:8px 10px;" value="${dataIso}">
               <button class="btn" style="padding:9px; font-size:13px;" type="button" onclick="salvaModificaScheda(${idx}, '${(s.titolo || "").replace(/'/g, "\\'")}')">💾 Salva modifiche</button>
@@ -688,14 +705,20 @@ box.innerHTML = rows.map((s, idx) => {
 
     async function salvaModificaScheda(idx, titolo) {
       if (!USER_ID) return;
-      const nuovoProp = document.getElementById(`editProp_${idx}`).value.trim();
+      const selEl = document.getElementById(`editProp_${idx}`);
+      const nuovoPropId = selEl.value.trim();
+      const nuovoPropNome = selEl.selectedIndex >= 0
+        ? (selEl.options[selEl.selectedIndex].getAttribute("data-nome") || "")
+        : "";
       const nuovaData = document.getElementById(`editData_${idx}`).value.trim();
+
       try {
         const q = new URLSearchParams({
           action: "edit_scheda",
           userId: USER_ID,
           titolo: titolo,
-          propositore: nuovoProp,
+          propositoreId: nuovoPropId,
+          propositore: nuovoPropNome,
           data: nuovaData
         });
         const res = await fetch(`${API_URL}?${q.toString()}`);
@@ -853,12 +876,12 @@ box.innerHTML = rows.map((s, idx) => {
         saveBtn.textContent = "Vota";
       }
 
-      VoteList();
-      Results();
+      renderVoteList();
+      renderResults();
       if (data.scaduto) mostraRisultati(); else mostraVoto();
     }
 
-    function VoteList() {
+    function renderVoteList() {
       const box = document.getElementById("voteOptions");
       box.innerHTML = VOTI.map(v => {
         const isSel = selectedVote === v;
@@ -878,7 +901,7 @@ box.innerHTML = rows.map((s, idx) => {
     function seleziona(v) {
       haptic("impact", "light");
       selectedVote = v;
-      VoteList();
+      renderVoteList();
     }
 
     async function salvaVoto() {
@@ -919,7 +942,7 @@ box.innerHTML = rows.map((s, idx) => {
         haptic("notify", "success");
         statsCache = null;
         adminCache = null;
-        Data(data);
+        renderData(data);
         mostraRisultati();
       } catch (err) {
         btn.disabled = false;
@@ -929,7 +952,7 @@ box.innerHTML = rows.map((s, idx) => {
       }
     }
 
-    function Results() {
+    function renderResults() {
       const bars = document.getElementById("barsContainer");
       const voters = document.getElementById("votersContainer");
       if (!currentData.count) {
@@ -967,7 +990,7 @@ box.innerHTML = rows.map((s, idx) => {
       }).join("");
     }
 
-    function Stats() {
+    function renderStats() {
       const rBox = document.getElementById("rankContainer");
       if (!statsCache || !statsCache.classifica || !statsCache.classifica.length) {
         rBox.innerHTML = `<div class="meta">Nessun film ancora votato.</div>`;
