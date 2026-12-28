@@ -826,8 +826,15 @@
       if (currentTab === "poll") document.getElementById("pollTab").classList.remove("hidden");
 
       const poster = document.getElementById("posterImg");
-      if (data.posterUrl) { poster.src = data.posterUrl; poster.classList.remove("hidden"); }
-      else { poster.classList.add("hidden"); }
+      const posterUrlClean = (data.posterUrl || "").replace(/^http:\/\//i, "https://").trim();
+      if (posterUrlClean && posterUrlClean.startsWith("https://")) {
+        poster.referrerPolicy = "no-referrer";
+        poster.onerror = () => poster.classList.add("hidden");
+        poster.src = posterUrlClean;
+        poster.classList.remove("hidden");
+      } else {
+        poster.classList.add("hidden");
+      }
 
       document.getElementById("pollTitle").textContent = data.domanda;
       const infoEl = document.getElementById("pollInfo");
