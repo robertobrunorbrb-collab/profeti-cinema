@@ -610,15 +610,16 @@
         return;
       }
 
-      box.innerHTML = rows.map(s => {
+box.innerHTML = rows.map((s, idx) => {
         const titoloNorm = (s.titolo || "").toLowerCase().trim();
         const match = classifica.find(f => soloTitolo(f.domanda).toLowerCase().trim().includes(titoloNorm));
         const count = match ? match.count : 0;
         const avgStr = match ? match.avgStr : "—";
         const pollId = match ? match.pollId : "";
 
-        const posterHtml = s.posterUrl
-          ? `<img class="card-film-poster" src="${s.posterUrl}" alt="${s.titolo}">`
+        const posterUrlClean = (s.posterUrl || "").replace(/^http:\/\//i, "https://").trim();
+        const posterHtml = posterUrlClean && posterUrlClean.startsWith("https://")
+          ? `<img class="card-film-poster" src="${posterUrlClean}" alt="${s.titolo}" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML='<div class=&quot;card-film-poster&quot;></div>'">`
           : `<div class="card-film-poster"></div>`;
 
         const imdbBtn = s.imdbLink && s.imdbLink.startsWith("http")
@@ -629,6 +630,25 @@
           : "";
         const pollBtn = pollId
           ? `<button class="card-film-btn primary" type="button" onclick="switchTab('poll'); caricaSondaggio('${pollId}');">🎬 Apri sondaggio</button>`
+          : "";
+
+        const isUserAdmin = statsCache && statsCache.isAdmin;
+        const dataIso = (s.dataDiscussione && s.dataDiscussione.includes("/"))
+          ? s.dataDiscussione.split("/").reverse().join("-")
+          : "";
+        const editBtn = isUserAdmin
+          ? `<button class="card-film-btn" type="button" onclick="toggleEditScheda(${idx})">✏️ Modifica</button>`
+          : "";
+        const editForm = isUserAdmin
+          ? `
+            <div id="editSchedaBox_${idx}" class="hidden" style="margin-top:10px; padding:10px; background:#0f1722; border:1px solid #374151; border-radius:10px;">
+              <div class="card-film-label" style="margin-top:0;">PROPOSITORE</div>
+              <input id="editProp_${idx}" type="text" class="search-input" style="margin:4px 0 8px; padding:8px 10px;" value="${(s.propositore || "").replace(/"/g, '&quot;')}">
+              <div class="card-film-label">DATA DISCUSSIONE</div>
+              <input id="editData_${idx}" type="date" class="search-input" style="margin:4px 0 10px; padding:8px 10px;" value="${dataIso}">
+              <button class="btn" style="padding:9px; font-size:13px;" type="button" onclick="salvaModificaScheda(${idx}, '${(s.titolo || "").replace(/'/g, "\\'")}')">💾 Salva modifiche</button>
+            </div>
+          `
           : "";
 
         return `
@@ -654,10 +674,45 @@
               <span>👤 ${s.propositore || "—"}</span>
             </div>
 
-            ${(imdbBtn || watchBtn || pollBtn) ? `<div class="card-film-actions">${imdbBtn}${watchBtn}${pollBtn}</div>` : ""}
+            ${(imdbBtn || watchBtn || pollBtn || editBtn) ? `<div class="card-film-actions">${imdbBtn}${watchBtn}${pollBtn}${editBtn}</div>` : ""}
+            ${editForm}
           </div>
         `;
       }).join("");
+    }
+
+    function toggleEditScheda(idx) {
+      haptic("impact", "light");
+      document.getElementById(`editSchedaBox_${idx}`).classList.toggle("hidden");
+    }
+
+    async function salvaModificaScheda(idx, titolo) {
+      if (!USER_ID) return;
+      const nuovoProp = document.getElementById(`editProp_${idx}`).value.trim();
+      const nuovaData = document.getElementById(`editData_${idx}`).value.trim();
+      try {
+        const q = new URLSearchParams({
+          action: "edit_scheda",
+          userId: USER_ID,
+          titolo: titolo,
+          propositore: nuovoProp,
+          data: nuovaData
+        });
+        const res = await fetch(`${API_URL}?${q.toString()}`);
+        const data = await res.json();
+        if (data.error) {
+          haptic("notify", "error");
+          alert("Errore: " + data.error);
+          return;
+        }
+        haptic("notify", "success");
+        schedeCache = null;
+        statsCache = null;
+        caricaSchede();
+      } catch (err) {
+        haptic("notify", "error");
+        alert("Errore salvataggio: " + err.message);
+      }
     }
 
     async function caricaAdminUsers() {
@@ -798,12 +853,12 @@
         saveBtn.textContent = "Vota";
       }
 
-      renderVoteList();
-      renderResults();
+      VoteList();
+      Results();
       if (data.scaduto) mostraRisultati(); else mostraVoto();
     }
 
-    function renderVoteList() {
+    function VoteList() {
       const box = document.getElementById("voteOptions");
       box.innerHTML = VOTI.map(v => {
         const isSel = selectedVote === v;
@@ -823,7 +878,7 @@
     function seleziona(v) {
       haptic("impact", "light");
       selectedVote = v;
-      renderVoteList();
+      VoteList();
     }
 
     async function salvaVoto() {
@@ -864,7 +919,7 @@
         haptic("notify", "success");
         statsCache = null;
         adminCache = null;
-        renderData(data);
+        Data(data);
         mostraRisultati();
       } catch (err) {
         btn.disabled = false;
@@ -874,7 +929,7 @@
       }
     }
 
-    function renderResults() {
+    function Results() {
       const bars = document.getElementById("barsContainer");
       const voters = document.getElementById("votersContainer");
       if (!currentData.count) {
@@ -912,7 +967,7 @@
       }).join("");
     }
 
-    function renderStats() {
+    function Stats() {
       const rBox = document.getElementById("rankContainer");
       if (!statsCache || !statsCache.classifica || !statsCache.classifica.length) {
         rBox.innerHTML = `<div class="meta">Nessun film ancora votato.</div>`;
