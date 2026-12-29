@@ -40,13 +40,16 @@
     .tabs.has-admin {
       grid-template-columns: repeat(5, 1fr);
     }
+    .tabs.has-owner {
+      grid-template-columns: repeat(6, 1fr);
+    }
     .tab-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      padding: 8px 4px;
+      padding: 8px 2px;
       border-radius: 9px;
       cursor: pointer;
       white-space: nowrap;
@@ -56,6 +59,10 @@
     .tab-btn.active {
       background: var(--accent-soft);
       color: var(--accent);
+    }
+    .tab-btn.owner-btn.active {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
     }
     .card {
       background: var(--card);
@@ -282,6 +289,8 @@
     }
     .btn:disabled { opacity: 0.55; }
     .btn-secondary { background: #232e3c; color: var(--text); }
+    .btn-gold { background: var(--gold); color: #111827; font-weight: 700; }
+    .btn-danger { background: rgba(255, 92, 92, 0.16); color: var(--red); border: 1px solid rgba(255, 92, 92, 0.35); }
     .bar-item { padding: 9px 0; border-bottom: 1px solid var(--line); }
     .bar-item:last-child { border-bottom: none; }
     .bar-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
@@ -345,6 +354,7 @@
     <button id="tabRank" class="tab-btn" onclick="switchTab('rank')">🏆 Classifica</button>
     <button id="tabProfile" class="tab-btn" onclick="switchTab('profile')">👤 Profilo</button>
     <button id="tabAdmin" class="tab-btn hidden" onclick="switchTab('admin')">👑 Admin</button>
+    <button id="tabOwner" class="tab-btn owner-btn hidden" onclick="switchTab('owner')">🔒 Owner</button>
   </div>
 
   <div id="loading" class="center">Caricamento...</div>
@@ -440,6 +450,39 @@
     <div id="adminUsersContainer" class="card"></div>
   </div>
 
+  <!-- TAB 6: AREA PRIVATA SOLO OWNER -->
+  <div id="ownerTab" class="hidden">
+    <div class="card">
+      <div class="eyebrow" style="color:var(--gold);">Area Riservata Owner</div>
+      <h2 class="title" style="margin-bottom:4px;">🔒 Schede, Sondaggi e Voti Privati</h2>
+      <div class="meta">Salvati nei fogli separati (<i>Schede_Owner</i>, <i>Sondaggi_Owner</i>, <i>Voti_Owner</i>). Invisibili a tutti gli altri utenti.</div>
+    </div>
+
+    <div class="section-label">➕ Nuova Scheda Privata</div>
+    <div class="card">
+      <input id="owImdb" type="text" class="search-input" style="margin-bottom:8px;" placeholder="Link IMDb (es. https://www.imdb.com/title/tt...)">
+      <input id="owTitolo" type="text" class="search-input" style="margin-bottom:8px;" placeholder="Titolo (opzionale se usi il link IMDb)">
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <input id="owAnno" type="text" class="search-input" style="width:35%; margin-bottom:0;" placeholder="Anno">
+        <input id="owRegista" type="text" class="search-input" style="width:65%; margin-bottom:0;" placeholder="Regista">
+      </div>
+      <input id="owNote" type="text" class="search-input" style="margin-bottom:10px;" placeholder="Note personali (opzionale)">
+      <button id="owSaveSchedaBtn" class="btn btn-gold" style="width:100%; padding:11px; font-size:14px;" type="button" onclick="creaSchedaOwner()">💾 Salva Scheda Privata</button>
+    </div>
+
+    <div class="section-label">📊 Nuovo Sondaggio Privato</div>
+    <div class="card">
+      <input id="owDomanda" type="text" class="search-input" style="margin-bottom:10px;" placeholder="Domanda o titolo del film">
+      <button id="owSavePollBtn" class="btn" style="width:100%; padding:11px; font-size:14px;" type="button" onclick="creaSondaggioOwner()">➕ Crea Sondaggio Privato</button>
+    </div>
+
+    <div class="section-label">🗂️ Le tue Schede Private</div>
+    <div id="owSchedeList"></div>
+
+    <div class="section-label">🗳️ I tuoi Sondaggi e Voti Privati</div>
+    <div id="owSondaggiList"></div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyzIeWmhuMPbxcDPmog-w2Dlfoe4Rk5QuvobWl8j-GrV4ZUmTr8AhIpUW25VXzklt-L9A/exec";
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -470,7 +513,8 @@
     let mySavedComment = "";
     let statsCache = null;
     let adminCache = null;
-    let schedeCache = null; // oggetto { schede: [], utenti: [] }
+    let schedeCache = null;
+    let ownerCache = null;
 
     function haptic(type, val) {
       try {
@@ -496,6 +540,14 @@
       return COLORS[sum % COLORS.length];
     }
 
+    function aggiornaTabsLayout(isAdminFlag, isOwnerFlag) {
+      const bar = document.getElementById("tabsBar");
+      if (isAdminFlag) document.getElementById("tabAdmin").classList.remove("hidden");
+      if (isOwnerFlag) document.getElementById("tabOwner").classList.remove("hidden");
+      bar.classList.toggle("has-admin", Boolean(isAdminFlag && !isOwnerFlag));
+      bar.classList.toggle("has-owner", Boolean(isOwnerFlag));
+    }
+
     function switchTab(tab) {
       haptic("impact", "light");
       currentTab = tab;
@@ -504,12 +556,14 @@
       document.getElementById("tabRank").classList.toggle("active", tab === "rank");
       document.getElementById("tabProfile").classList.toggle("active", tab === "profile");
       document.getElementById("tabAdmin").classList.toggle("active", tab === "admin");
+      document.getElementById("tabOwner").classList.toggle("active", tab === "owner");
 
       document.getElementById("pollTab").classList.toggle("hidden", tab !== "poll");
       document.getElementById("schedeTab").classList.toggle("hidden", tab !== "schede");
       document.getElementById("rankTab").classList.toggle("hidden", tab !== "rank");
       document.getElementById("profileTab").classList.toggle("hidden", tab !== "profile");
       document.getElementById("adminTab").classList.toggle("hidden", tab !== "admin");
+      document.getElementById("ownerTab").classList.toggle("hidden", tab !== "owner");
 
       if (tab === "schede") {
         if (schedeCache) renderSchedeCards();
@@ -520,6 +574,10 @@
         else caricaStats();
       }
       if (tab === "admin" && !adminCache) caricaAdminUsers();
+      if (tab === "owner") {
+        if (ownerCache) renderOwnerData(ownerCache);
+        else caricaDatiOwner();
+      }
     }
 
     async function verificaAdmin() {
@@ -529,10 +587,7 @@
         const data = await res.json();
         if (data && !data.error) {
           statsCache = data;
-          if (data.isAdmin) {
-            document.getElementById("tabAdmin").classList.remove("hidden");
-            document.getElementById("tabsBar").classList.add("has-admin");
-          }
+          aggiornaTabsLayout(data.isAdmin, data.isOwner);
           if (currentTab === "rank" || currentTab === "profile") renderStats();
           if (currentTab === "schede" && schedeCache) renderSchedeCards();
         }
@@ -559,10 +614,7 @@
       try {
         const res = await fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`);
         statsCache = await res.json();
-        if (statsCache && statsCache.isAdmin) {
-          document.getElementById("tabAdmin").classList.remove("hidden");
-          document.getElementById("tabsBar").classList.add("has-admin");
-        }
+        if (statsCache) aggiornaTabsLayout(statsCache.isAdmin, statsCache.isOwner);
         renderStats();
       } catch (err) {
         document.getElementById("rankContainer").innerHTML = `<div class="meta">Errore caricamento.</div>`;
@@ -813,6 +865,187 @@
           </div>
         `;
       }).join("");
+    }
+
+    // ============================================================
+    // AREA PRIVATA SOLO OWNER
+    // ============================================================
+    async function caricaDatiOwner() {
+      const sList = document.getElementById("owSchedeList");
+      const pList = document.getElementById("owSondaggiList");
+      sList.innerHTML = `<div class="card meta">Caricamento schede private...</div>`;
+      pList.innerHTML = `<div class="card meta">Caricamento sondaggi privati...</div>`;
+      try {
+        const res = await fetch(`${API_URL}?action=owner_data&userId=${encodeURIComponent(USER_ID)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          sList.innerHTML = `<div class="card" style="color:var(--red);">${data.error || "Accesso negato."}</div>`;
+          pList.innerHTML = "";
+          return;
+        }
+        ownerCache = data;
+        renderOwnerData(data);
+      } catch (err) {
+        sList.innerHTML = `<div class="card meta">Errore: ${err.message}</div>`;
+        pList.innerHTML = "";
+      }
+    }
+
+    function renderOwnerData(data) {
+      const sList = document.getElementById("owSchedeList");
+      const pList = document.getElementById("owSondaggiList");
+
+      if (!data.schede || !data.schede.length) {
+        sList.innerHTML = `<div class="card meta">Nessuna scheda privata ancora creata.</div>`;
+      } else {
+        sList.innerHTML = data.schede.map(s => {
+          const posterUrlClean = (s.posterUrl || "").replace(/^http:\/\//i, "https://").trim();
+          const posterHtml = posterUrlClean && posterUrlClean.startsWith("https://")
+            ? `<img class="poster" style="width:52px; height:76px;" src="${posterUrlClean}" referrerpolicy="no-referrer" alt="${s.titolo}">`
+            : "";
+          return `
+            <div class="card" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div style="display:flex; gap:10px; min-width:0; flex:1;">
+                ${posterHtml}
+                <div style="min-width:0;">
+                  <div style="font-weight:700; font-size:15px;">${s.titolo}${s.anno ? " (" + s.anno + ")" : ""}</div>
+                  ${s.regista ? `<div class="meta">🎥 ${s.regista}</div>` : ""}
+                  ${s.note ? `<div class="meta" style="margin-top:3px;">📝 ${s.note}</div>` : ""}
+                  <div style="margin-top:4px;">
+                    ${s.imdbLink ? `<a href="${s.imdbLink}" target="_blank" rel="noopener" style="color:var(--gold); font-size:12px; font-weight:600;">🔗 IMDb</a>` : ""}
+                    ${s.data ? `<span class="meta" style="font-size:11px; margin-left:6px;">${s.data}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <button class="btn-danger" style="padding:7px 10px; border-radius:8px; cursor:pointer; font-size:13px;" type="button" onclick="eliminaSchedaOwner('${s.id}')">🗑️</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (!data.sondaggi || !data.sondaggi.length) {
+        pList.innerHTML = `<div class="card meta">Nessun sondaggio privato ancora creato.</div>`;
+      } else {
+        pList.innerHTML = data.sondaggi.map(p => `
+          <div class="card">
+            <div class="bar-top">
+              <strong>${p.domanda}</strong>
+              <span style="color:var(--gold); font-weight:700;">⭐ ${p.avgStr}</span>
+            </div>
+            <div class="meta" style="margin-bottom:10px;">📅 ${p.data} • ${p.voti.length} ${p.voti.length === 1 ? "voto" : "voti"}</div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <input id="owVoto_${p.pollId}" type="number" step="0.5" min="0.5" max="10" class="search-input" style="width:32%; margin-bottom:0; padding:8px;" placeholder="Voto">
+              <input id="owComm_${p.pollId}" type="text" class="search-input" style="width:48%; margin-bottom:0; padding:8px;" placeholder="Commento">
+              <button class="btn" style="width:20%; padding:8px; font-size:13px;" type="button" onclick="votaOwner('${p.pollId}')">Salva</button>
+            </div>
+            ${p.voti.length ? p.voti.map(v => `
+              <div class="bar-item">
+                <div class="bar-top"><strong>${v.votoStr}</strong><span class="meta" style="font-size:11px;">${v.data}</span></div>
+                ${v.commento ? `<div class="voter-comment">"${v.commento}"</div>` : ""}
+              </div>
+            `).join("") : ""}
+          </div>
+        `).join("");
+      }
+    }
+
+    async function creaSchedaOwner() {
+      const btn = document.getElementById("owSaveSchedaBtn");
+      btn.disabled = true;
+      btn.textContent = "Salvataggio...";
+      try {
+        const q = new URLSearchParams({
+          action: "owner_add_scheda",
+          userId: USER_ID,
+          imdbLink: document.getElementById("owImdb").value.trim(),
+          titolo: document.getElementById("owTitolo").value.trim(),
+          anno: document.getElementById("owAnno").value.trim(),
+          regista: document.getElementById("owRegista").value.trim(),
+          note: document.getElementById("owNote").value.trim()
+        });
+        const res = await fetch(`${API_URL}?${q.toString()}`);
+        const data = await res.json();
+        if (data.ok) {
+          haptic("notify", "success");
+          document.getElementById("owImdb").value = "";
+          document.getElementById("owTitolo").value = "";
+          document.getElementById("owAnno").value = "";
+          document.getElementById("owRegista").value = "";
+          document.getElementById("owNote").value = "";
+          ownerCache = null;
+          caricaDatiOwner();
+        } else {
+          haptic("notify", "error");
+          alert(data.error || "Errore salvataggio scheda.");
+        }
+      } catch (err) {
+        haptic("notify", "error");
+        alert("Errore: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Salva Scheda Privata";
+      }
+    }
+
+    async function eliminaSchedaOwner(id) {
+      if (!confirm("Eliminare questa scheda privata?")) return;
+      try {
+        const res = await fetch(`${API_URL}?action=owner_delete_scheda&userId=${encodeURIComponent(USER_ID)}&id=${encodeURIComponent(id)}`);
+        const data = await res.json();
+        if (data.ok) {
+          haptic("notify", "success");
+          ownerCache = null;
+          caricaDatiOwner();
+        } else {
+          alert(data.error || "Errore eliminazione.");
+        }
+      } catch (err) {
+        alert("Errore: " + err.message);
+      }
+    }
+
+    async function creaSondaggioOwner() {
+      const domanda = document.getElementById("owDomanda").value.trim();
+      if (!domanda) return alert("Inserisci la domanda o il titolo.");
+      const btn = document.getElementById("owSavePollBtn");
+      btn.disabled = true;
+      try {
+        const q = new URLSearchParams({ action: "owner_add_sondaggio", userId: USER_ID, domanda });
+        const res = await fetch(`${API_URL}?${q.toString()}`);
+        const data = await res.json();
+        if (data.ok) {
+          haptic("notify", "success");
+          document.getElementById("owDomanda").value = "";
+          ownerCache = null;
+          caricaDatiOwner();
+        } else {
+          haptic("notify", "error");
+          alert(data.error || "Errore creazione sondaggio.");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function votaOwner(pollId) {
+      const voto = document.getElementById(`owVoto_${pollId}`).value;
+      const commento = document.getElementById(`owComm_${pollId}`).value.trim();
+      if (!voto) return alert("Inserisci un voto (0.5 - 10).");
+      try {
+        const q = new URLSearchParams({ action: "owner_vote", userId: USER_ID, pollId, voto, commento });
+        const res = await fetch(`${API_URL}?${q.toString()}`);
+        const data = await res.json();
+        if (data.ok) {
+          haptic("notify", "success");
+          ownerCache = null;
+          caricaDatiOwner();
+        } else {
+          haptic("notify", "error");
+          alert(data.error || "Errore salvataggio voto.");
+        }
+      } catch (err) {
+        alert("Errore: " + err.message);
+      }
     }
 
     function renderData(data) {
