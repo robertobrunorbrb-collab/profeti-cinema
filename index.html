@@ -37,12 +37,8 @@
       margin-bottom: 12px;
       gap: 4px;
     }
-    .tabs.has-admin {
-      grid-template-columns: repeat(5, 1fr);
-    }
-    .tabs.has-owner {
-      grid-template-columns: repeat(6, 1fr);
-    }
+    .tabs.has-admin { grid-template-columns: repeat(5, 1fr); }
+    .tabs.has-owner { grid-template-columns: repeat(6, 1fr); }
     .tab-btn {
       border: none;
       background: transparent;
@@ -71,226 +67,116 @@
       margin-bottom: 12px;
       border: 1px solid var(--line);
     }
-    .hero {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
+    .hero { display: flex; gap: 12px; align-items: flex-start; }
     .poster {
-      width: 68px;
-      height: 100px;
-      border-radius: 10px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: #232e3c;
+      width: 68px; height: 100px; border-radius: 10px;
+      object-fit: cover; flex-shrink: 0; background: #232e3c;
     }
     .eyebrow { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
     .title { font-size: 19px; font-weight: 700; margin: 0 0 4px 0; line-height: 1.2; }
     .info { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .meta { font-size: 13px; color: var(--muted); }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 8px;
-      margin-top: 8px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 12px; font-weight: 600; padding: 4px 9px;
+      border-radius: 8px; margin-top: 8px;
     }
     .badge-closed { background: rgba(255,92,92,0.16); color: var(--red); }
     .section-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 14px 4px 8px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--muted); margin: 14px 4px 8px;
     }
     .search-input {
-      width: 100%;
-      background: #101924;
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      margin-bottom: 12px;
-      outline: none;
+      width: 100%; background: #101924; color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; margin-bottom: 12px; outline: none;
     }
     .search-input:focus { border-color: var(--accent); }
 
-    /* STILE CARD SCHEDA TECNICA (come il template del bot) */
     .card-film {
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      color: #f3f4f6;
+      background: #111827; border: 1px solid #1f2937;
+      border-radius: 16px; padding: 14px; margin-bottom: 12px; color: #f3f4f6;
     }
-    .card-film-top {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-    }
+    .card-film-top { display: flex; gap: 14px; align-items: flex-start; }
     .card-film-poster {
-      width: 108px;
-      height: 162px;
-      border-radius: 8px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: #1f2937;
+      width: 108px; height: 162px; border-radius: 8px;
+      object-fit: cover; flex-shrink: 0; background: #1f2937;
     }
-    .card-film-body {
-      flex: 1;
-      min-width: 0;
-    }
+    .card-film-body { flex: 1; min-width: 0; }
     .card-film-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #ffffff;
-      margin: 0 0 6px 0;
-      line-height: 1.2;
+      font-size: 18px; font-weight: 700; color: #ffffff;
+      margin: 0 0 6px 0; line-height: 1.2;
     }
     .card-film-divider {
-      width: 48px;
-      height: 3px;
-      background: #f59e0b;
-      border-radius: 2px;
-      margin-bottom: 10px;
+      width: 48px; height: 3px; background: #f59e0b;
+      border-radius: 2px; margin-bottom: 10px;
     }
     .card-film-label {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #9ca3af;
-      margin-top: 7px;
+      font-size: 9px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: #9ca3af; margin-top: 7px;
     }
     .card-film-val {
-      font-size: 12px;
-      color: #f3f4f6;
-      line-height: 1.3;
-      margin-top: 1px;
+      font-size: 12px; color: #f3f4f6; line-height: 1.3; margin-top: 1px;
     }
-    .card-film-val.gold {
-      color: #fbbf24;
-      font-weight: 700;
-      font-size: 13px;
-    }
+    .card-film-val.gold { color: #fbbf24; font-weight: 700; font-size: 13px; }
     .card-film-footer {
-      margin-top: 10px;
-      background: #1f2937;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #ffffff;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
+      margin-top: 10px; background: #1f2937; border-radius: 8px;
+      padding: 7px 10px; font-size: 11px; font-weight: 600; color: #ffffff;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
     }
-    .card-film-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .card-film-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .card-film-btn {
-      flex: 1;
-      min-width: 110px;
-      text-align: center;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 9px 10px;
-      border-radius: 9px;
-      background: #1f2937;
-      color: #f3f4f6;
-      border: 1px solid #374151;
-      cursor: pointer;
+      flex: 1; min-width: 110px; text-align: center; text-decoration: none;
+      font-size: 12px; font-weight: 600; padding: 9px 10px; border-radius: 9px;
+      background: #1f2937; color: #f3f4f6; border: 1px solid #374151; cursor: pointer;
     }
     .card-film-btn.primary {
-      background: rgba(46, 166, 255, 0.16);
-      color: #2ea6ff;
+      background: rgba(46, 166, 255, 0.16); color: #2ea6ff;
       border-color: rgba(46, 166, 255, 0.35);
     }
 
     .poll-list {
-      background: var(--card);
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--line);
+      background: var(--card); border-radius: 14px;
+      overflow: hidden; border: 1px solid var(--line);
     }
     .poll-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--line);
-      cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 14px; border-bottom: 1px solid var(--line); cursor: pointer;
     }
     .poll-row:last-child { border-bottom: none; }
     .poll-row.selected { background: var(--accent-soft); }
     .poll-left { display: flex; align-items: center; gap: 12px; }
     .radio {
-      width: 22px; height: 22px; border-radius: 50%;
-      border: 2px solid var(--muted);
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted);
       display: flex; align-items: center; justify-content: center;
       font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
     }
     .poll-row.selected .radio { border-color: var(--accent); background: var(--accent); }
     .score-num { font-size: 16px; font-weight: 600; }
     .current-tag {
-      font-size: 11px; color: var(--accent);
-      background: rgba(46,166,255,0.14); padding: 3px 8px;
-      border-radius: 6px; font-weight: 600;
+      font-size: 11px; color: var(--accent); background: rgba(46,166,255,0.14);
+      padding: 3px 8px; border-radius: 6px; font-weight: 600;
     }
     textarea {
-      width: 100%;
-      background: #101924;
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px;
-      font-family: inherit;
-      font-size: 14px;
-      resize: none;
+      width: 100%; background: #101924; color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px; font-family: inherit; font-size: 14px; resize: none;
     }
     .actions { display: flex; gap: 10px; margin-top: 12px; }
     .sticky-actions {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: flex;
-      gap: 10px;
+      position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px;
       padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
-      background: rgba(15, 23, 34, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--line);
-      z-index: 999;
+      background: rgba(15, 23, 34, 0.96); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line); z-index: 999;
     }
     .btn {
-      flex: 1;
-      border: none;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--accent);
-      color: #fff;
+      flex: 1; border: none; border-radius: 12px; padding: 13px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      background: var(--accent); color: #fff;
     }
     .btn:disabled { opacity: 0.55; }
     .btn-secondary { background: #232e3c; color: var(--text); }
-    .btn-gold { background: var(--gold); color: #111827; font-weight: 700; }
-    .btn-danger { background: rgba(255, 92, 92, 0.16); color: var(--red); border: 1px solid rgba(255, 92, 92, 0.35); }
     .bar-item { padding: 9px 0; border-bottom: 1px solid var(--line); }
     .bar-item:last-child { border-bottom: none; }
     .bar-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
@@ -319,19 +205,10 @@
     .diff-neg { color: var(--red); font-weight: 700; font-size: 12px; }
     .admin-user-card { padding: 12px 0; border-bottom: 1px solid var(--line); }
     .admin-user-card:last-child { border-bottom: none; }
-    .admin-user-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      gap: 10px;
-    }
+    .admin-user-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 10px; }
     .admin-user-details {
-      margin-top: 10px;
-      padding: 10px;
-      background: #101924;
-      border: 1px solid var(--line);
-      border-radius: 10px;
+      margin-top: 10px; padding: 10px; background: #101924;
+      border: 1px solid var(--line); border-radius: 10px;
     }
     select {
       width: 100%; background: #101924; color: var(--text);
@@ -342,8 +219,7 @@
     .center { text-align: center; padding: 40px 16px; color: var(--muted); }
     .link-btn {
       display: block; width: 100%; background: none; border: none;
-      color: var(--accent); font-size: 14px; font-weight: 600;
-      padding: 12px; cursor: pointer;
+      color: var(--accent); font-size: 14px; font-weight: 600; padding: 12px; cursor: pointer;
     }
   </style>
 </head>
@@ -380,12 +256,10 @@
     <div id="voteView">
       <div class="section-label">Seleziona il tuo voto (0,5 – 10)</div>
       <div id="voteOptions" class="poll-list"></div>
-
       <div class="section-label">Mini-recensione (opzionale, max 140 caratteri)</div>
       <div class="card" style="padding:10px;">
         <textarea id="commentInput" rows="2" maxlength="140" placeholder="Lascia un commento a caldo sul film..."></textarea>
       </div>
-
       <div class="sticky-actions">
         <button id="saveBtn" class="btn" type="button" onclick="salvaVoto()">Vota</button>
         <button id="resultsBtn" class="btn btn-secondary" type="button" onclick="mostraRisultati()">Risultati</button>
@@ -395,10 +269,8 @@
     <div id="resultsView" class="hidden">
       <div class="section-label">Distribuzione voti</div>
       <div id="barsContainer" class="card"></div>
-
       <div class="section-label">Voti e commenti</div>
       <div id="votersContainer" class="card"></div>
-
       <div class="actions">
         <button class="btn btn-secondary" type="button" onclick="copiaRiepilogo()">📤 Copia riepilogo</button>
         <button class="btn" type="button" onclick="scaricaCSV()">📥 CSV</button>
@@ -407,7 +279,7 @@
     </div>
   </div>
 
-  <!-- TAB 2: SCHEDE TECNICHE (stile card bot) -->
+  <!-- TAB 2: SCHEDE TECNICHE -->
   <div id="schedeTab" class="hidden">
     <div class="section-label">Schede Tecniche Film</div>
     <input id="schedeSearch" type="text" class="search-input" placeholder="🔍 Cerca titolo, regista o propositore..." oninput="renderSchedeCards()">
@@ -439,7 +311,7 @@
     <div id="historyContainer" class="card"></div>
   </div>
 
-  <!-- TAB 5: ADMIN (TUTTI I PROFILI) -->
+  <!-- TAB 5: ADMIN -->
   <div id="adminTab" class="hidden">
     <div class="card">
       <div class="eyebrow">Pannello Amministratore</div>
@@ -450,37 +322,23 @@
     <div id="adminUsersContainer" class="card"></div>
   </div>
 
-  <!-- TAB 6: AREA PRIVATA SOLO OWNER -->
+  <!-- TAB 6: AREA PRIVATA SOLO OWNER (Schede + Classifica con stessa grafica) -->
   <div id="ownerTab" class="hidden">
-    <div class="card">
-      <div class="eyebrow" style="color:var(--gold);">Area Riservata Owner</div>
-      <h2 class="title" style="margin-bottom:4px;">🔒 Schede, Sondaggi e Voti Privati</h2>
-      <div class="meta">Salvati nei fogli separati (<i>Schede_Owner</i>, <i>Sondaggi_Owner</i>, <i>Voti_Owner</i>). Invisibili a tutti gli altri utenti.</div>
+    <div class="tabs" style="grid-template-columns: 1fr 1fr; margin-bottom:12px;">
+      <button id="owSubSchede" class="tab-btn owner-btn active" onclick="switchOwnerSub('schede')">📋 Schede</button>
+      <button id="owSubRank" class="tab-btn owner-btn" onclick="switchOwnerSub('rank')">🏆 Classifica</button>
     </div>
 
-    <div class="section-label">➕ Nuova Scheda Privata</div>
-    <div class="card">
-      <input id="owImdb" type="text" class="search-input" style="margin-bottom:8px;" placeholder="Link IMDb (es. https://www.imdb.com/title/tt...)">
-      <input id="owTitolo" type="text" class="search-input" style="margin-bottom:8px;" placeholder="Titolo (opzionale se usi il link IMDb)">
-      <div style="display:flex; gap:8px; margin-bottom:8px;">
-        <input id="owAnno" type="text" class="search-input" style="width:35%; margin-bottom:0;" placeholder="Anno">
-        <input id="owRegista" type="text" class="search-input" style="width:65%; margin-bottom:0;" placeholder="Regista">
-      </div>
-      <input id="owNote" type="text" class="search-input" style="margin-bottom:10px;" placeholder="Note personali (opzionale)">
-      <button id="owSaveSchedaBtn" class="btn btn-gold" style="width:100%; padding:11px; font-size:14px;" type="button" onclick="creaSchedaOwner()">💾 Salva Scheda Privata</button>
+    <div id="ownerSchedeView">
+      <div class="section-label">Schede Tecniche Private</div>
+      <input id="owSearch" type="text" class="search-input" placeholder="🔍 Cerca titolo, regista..." oninput="renderOwnerSchede()">
+      <div id="owSchedeList"></div>
     </div>
 
-    <div class="section-label">📊 Nuovo Sondaggio Privato</div>
-    <div class="card">
-      <input id="owDomanda" type="text" class="search-input" style="margin-bottom:10px;" placeholder="Domanda o titolo del film">
-      <button id="owSavePollBtn" class="btn" style="width:100%; padding:11px; font-size:14px;" type="button" onclick="creaSondaggioOwner()">➕ Crea Sondaggio Privato</button>
+    <div id="ownerRankView" class="hidden">
+      <div class="section-label">Classifica Privata</div>
+      <div id="owRankContainer" class="card"></div>
     </div>
-
-    <div class="section-label">🗂️ Le tue Schede Private</div>
-    <div id="owSchedeList"></div>
-
-    <div class="section-label">🗳️ I tuoi Sondaggi e Voti Privati</div>
-    <div id="owSondaggiList"></div>
   </div>
 
   <script>
@@ -507,6 +365,7 @@
     const COLORS = ["#e17076", "#faa774", "#a695e7", "#7bc862", "#6ec9cb", "#65aadd", "#ee7aae"];
 
     let currentTab = "poll";
+    let ownerSubTab = "schede";
     let currentData = null;
     let selectedVote = null;
     let mySavedVote = null;
@@ -580,6 +439,15 @@
       }
     }
 
+    function switchOwnerSub(sub) {
+      haptic("impact", "light");
+      ownerSubTab = sub;
+      document.getElementById("owSubSchede").classList.toggle("active", sub === "schede");
+      document.getElementById("owSubRank").classList.toggle("active", sub === "rank");
+      document.getElementById("ownerSchedeView").classList.toggle("hidden", sub !== "schede");
+      document.getElementById("ownerRankView").classList.toggle("hidden", sub !== "rank");
+    }
+
     async function verificaAdmin() {
       if (!USER_ID) return;
       try {
@@ -643,10 +511,7 @@
 
     function renderSchedeCards() {
       const box = document.getElementById("schedeCardsContainer");
-      if (!schedeCache) {
-        caricaSchede();
-        return;
-      }
+      if (!schedeCache) { caricaSchede(); return; }
       const lista = schedeCache.schede || [];
       if (!lista.length) {
         box.innerHTML = `<div class="card meta">Nessuna scheda tecnica presente.</div>`;
@@ -684,41 +549,33 @@
           : `<div class="card-film-poster"></div>`;
 
         const imdbBtn = s.imdbLink && s.imdbLink.startsWith("http")
-          ? `<a class="card-film-btn" href="${s.imdbLink}" target="_blank" rel="noopener">🔗 Scheda IMDb</a>`
-          : "";
+          ? `<a class="card-film-btn" href="${s.imdbLink}" target="_blank" rel="noopener">🔗 Scheda IMDb</a>` : "";
         const watchBtn = s.watchLink && s.watchLink.startsWith("http")
-          ? `<a class="card-film-btn primary" href="${s.watchLink}" target="_blank" rel="noopener">▶️ Guarda il film</a>`
-          : "";
+          ? `<a class="card-film-btn primary" href="${s.watchLink}" target="_blank" rel="noopener">▶️ Guarda il film</a>` : "";
         const pollBtn = pollId
-          ? `<button class="card-film-btn primary" type="button" onclick="switchTab('poll'); caricaSondaggio('${pollId}');">🎬 Apri sondaggio</button>`
-          : "";
+          ? `<button class="card-film-btn primary" type="button" onclick="switchTab('poll'); caricaSondaggio('${pollId}');">🎬 Apri sondaggio</button>` : "";
 
         const dataIso = (s.dataDiscussione && s.dataDiscussione.includes("/"))
-          ? s.dataDiscussione.split("/").reverse().join("-")
-          : "";
+          ? s.dataDiscussione.split("/").reverse().join("-") : "";
         const editBtn = isUserAdmin
-          ? `<button class="card-film-btn" type="button" onclick="toggleEditScheda(${idx})">✏️ Modifica</button>`
-          : "";
+          ? `<button class="card-film-btn" type="button" onclick="toggleEditScheda(${idx})">✏️ Modifica</button>` : "";
 
         const optionsHtml = utentiList.map(u => {
           const sel = String(u.userId) === String(s.propositoreId) ? "selected" : "";
           return `<option value="${u.userId}" data-nome="${u.nome.replace(/"/g, '&quot;')}" ${sel}>${u.nome}</option>`;
         }).join("");
 
-        const editForm = isUserAdmin
-          ? `
-            <div id="editSchedaBox_${idx}" class="hidden" style="margin-top:10px; padding:10px; background:#0f1722; border:1px solid #374151; border-radius:10px;">
-              <div class="card-film-label" style="margin-top:0;">PROPOSITORE</div>
-              <select id="editProp_${idx}" class="search-input" style="margin:4px 0 8px; padding:8px 10px;">
-                <option value="">— Seleziona utente —</option>
-                ${optionsHtml}
-              </select>
-              <div class="card-film-label">DATA DISCUSSIONE</div>
-              <input id="editData_${idx}" type="date" class="search-input" style="margin:4px 0 10px; padding:8px 10px;" value="${dataIso}">
-              <button class="btn" style="padding:9px; font-size:13px;" type="button" onclick="salvaModificaScheda(${idx}, '${(s.titolo || "").replace(/'/g, "\\'")}')">💾 Salva modifiche</button>
-            </div>
-          `
-          : "";
+        const editForm = isUserAdmin ? `
+          <div id="editSchedaBox_${idx}" class="hidden" style="margin-top:10px; padding:10px; background:#0f1722; border:1px solid #374151; border-radius:10px;">
+            <div class="card-film-label" style="margin-top:0;">PROPOSITORE</div>
+            <select id="editProp_${idx}" class="search-input" style="margin:4px 0 8px; padding:8px 10px;">
+              <option value="">— Seleziona utente —</option>
+              ${optionsHtml}
+            </select>
+            <div class="card-film-label">DATA DISCUSSIONE</div>
+            <input id="editData_${idx}" type="date" class="search-input" style="margin:4px 0 10px; padding:8px 10px;" value="${dataIso}">
+            <button class="btn" style="padding:9px; font-size:13px;" type="button" onclick="salvaModificaScheda(${idx}, '${(s.titolo || "").replace(/'/g, "\\'")}')">💾 Salva modifiche</button>
+          </div>` : "";
 
         return `
           <div class="card-film">
@@ -727,26 +584,20 @@
               <div class="card-film-body">
                 <div class="card-film-title">${s.titolo}${s.anno ? " (" + s.anno + ")" : ""}</div>
                 <div class="card-film-divider"></div>
-
                 ${s.regista ? `<div class="card-film-label">REGIA</div><div class="card-film-val">${s.regista}</div>` : ""}
                 ${s.sceneggiatori ? `<div class="card-film-label">SCENEGGIATURA</div><div class="card-film-val">${s.sceneggiatori}</div>` : ""}
-
                 <div class="card-film-label">DURATA  •  VOTO IMDb</div>
                 <div class="card-film-val gold">${s.durata || "—"}   •   ⭐ ${s.imdbRating || "—"}</div>
-
                 ${s.streaming ? `<div class="card-film-label">DOVE TROVARLO</div><div class="card-film-val">${s.streaming}</div>` : ""}
               </div>
             </div>
-
             <div class="card-film-footer">
               <span>${s.dataDiscussione ? "📅 " + s.dataDiscussione + "  •  " : ""}👥 ${count} votanti  •  ⭐ ${avgStr}</span>
               <span>👤 ${s.propositore || "—"}</span>
             </div>
-
             ${(imdbBtn || watchBtn || pollBtn || editBtn) ? `<div class="card-film-actions">${imdbBtn}${watchBtn}${pollBtn}${editBtn}</div>` : ""}
             ${editForm}
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -760,33 +611,21 @@
       const selEl = document.getElementById(`editProp_${idx}`);
       const nuovoPropId = selEl.value.trim();
       const nuovoPropNome = selEl.selectedIndex >= 0
-        ? (selEl.options[selEl.selectedIndex].getAttribute("data-nome") || "")
-        : "";
+        ? (selEl.options[selEl.selectedIndex].getAttribute("data-nome") || "") : "";
       const nuovaData = document.getElementById(`editData_${idx}`).value.trim();
 
       try {
         const q = new URLSearchParams({
-          action: "edit_scheda",
-          userId: USER_ID,
-          titolo: titolo,
-          propositoreId: nuovoPropId,
-          propositore: nuovoPropNome,
-          data: nuovaData
+          action: "edit_scheda", userId: USER_ID, titolo,
+          propositoreId: nuovoPropId, propositore: nuovoPropNome, data: nuovaData
         });
         const res = await fetch(`${API_URL}?${q.toString()}`);
         const data = await res.json();
-        if (data.error) {
-          haptic("notify", "error");
-          alert("Errore: " + data.error);
-          return;
-        }
+        if (data.error) { haptic("notify", "error"); alert("Errore: " + data.error); return; }
         haptic("notify", "success");
-        schedeCache = null;
-        statsCache = null;
-        caricaSchede();
+        schedeCache = null; statsCache = null; caricaSchede();
       } catch (err) {
-        haptic("notify", "error");
-        alert("Errore salvataggio: " + err.message);
+        haptic("notify", "error"); alert("Errore salvataggio: " + err.message);
       }
     }
 
@@ -798,8 +637,7 @@
         const data = await res.json();
         if (data.error) {
           document.getElementById("adminSummary").textContent = data.error;
-          box.innerHTML = "";
-          return;
+          box.innerHTML = ""; return;
         }
         adminCache = data.utenti || [];
         renderAdminUsers();
@@ -817,21 +655,16 @@
       const box = document.getElementById("adminUsersContainer");
       document.getElementById("adminSummary").textContent =
         `Totale membri che hanno votato almeno un film: ${adminCache.length}`;
-
       if (!adminCache.length) {
-        box.innerHTML = `<div class="meta">Nessun utente ha ancora votato.</div>`;
-        return;
+        box.innerHTML = `<div class="meta">Nessun utente ha ancora votato.</div>`; return;
       }
-
       box.innerHTML = adminCache.map((u, idx) => {
         const initial = (u.nome || "U").charAt(0).toUpperCase();
         const tag = u.username ? ` (${u.username})` : "";
         const extremes = u.max && u.min
-          ? `Max: ${u.max.votoStr} (${soloTitolo(u.max.domanda)}) • Min: ${u.min.votoStr} (${soloTitolo(u.min.domanda)})`
-          : "";
+          ? `Max: ${u.max.votoStr} (${soloTitolo(u.max.domanda)}) • Min: ${u.min.votoStr} (${soloTitolo(u.min.domanda)})` : "";
         const propHtml = (u.proposti && u.proposti.length)
-          ? `<div class="meta" style="margin:6px 0;"><strong>Proposti (${u.proposti.length}):</strong> ${u.proposti.map(p => `${soloTitolo(p.domanda)} (⭐ ${p.avgStr})`).join(", ")}</div>`
-          : "";
+          ? `<div class="meta" style="margin:6px 0;"><strong>Proposti (${u.proposti.length}):</strong> ${u.proposti.map(p => `${soloTitolo(p.domanda)} (⭐ ${p.avgStr})`).join(", ")}</div>` : "";
         const histHtml = u.history.map(h => {
           const cls = h.diffStr.startsWith("+") ? "diff-pos" : h.diffStr.startsWith("-") ? "diff-neg" : "meta";
           return `
@@ -841,8 +674,7 @@
                 <span><strong>${h.votoStr}</strong> <span class="${cls}">(${h.diffStr})</span></span>
               </div>
               <div class="meta">Media: ${h.groupAvgStr}${h.commento ? ' • "' + h.commento + '"' : ""}</div>
-            </div>
-          `;
+            </div>`;
         }).join("");
 
         return `
@@ -862,190 +694,131 @@
               ${propHtml}
               ${histHtml}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
     // ============================================================
-    // AREA PRIVATA SOLO OWNER
+    // AREA OWNER: SOLO SCHEDE TECNICHE + CLASSIFICA (stessa grafica)
     // ============================================================
     async function caricaDatiOwner() {
       const sList = document.getElementById("owSchedeList");
-      const pList = document.getElementById("owSondaggiList");
+      const rBox = document.getElementById("owRankContainer");
       sList.innerHTML = `<div class="card meta">Caricamento schede private...</div>`;
-      pList.innerHTML = `<div class="card meta">Caricamento sondaggi privati...</div>`;
+      rBox.innerHTML = `<div class="meta">Caricamento classifica privata...</div>`;
       try {
         const res = await fetch(`${API_URL}?action=owner_data&userId=${encodeURIComponent(USER_ID)}`);
         const data = await res.json();
         if (!data.ok) {
           sList.innerHTML = `<div class="card" style="color:var(--red);">${data.error || "Accesso negato."}</div>`;
-          pList.innerHTML = "";
+          rBox.innerHTML = "";
           return;
         }
         ownerCache = data;
         renderOwnerData(data);
       } catch (err) {
         sList.innerHTML = `<div class="card meta">Errore: ${err.message}</div>`;
-        pList.innerHTML = "";
+        rBox.innerHTML = "";
       }
     }
 
     function renderOwnerData(data) {
-      const sList = document.getElementById("owSchedeList");
-      const pList = document.getElementById("owSondaggiList");
-
-      if (!data.schede || !data.schede.length) {
-        sList.innerHTML = `<div class="card meta">Nessuna scheda privata ancora creata.</div>`;
-      } else {
-        sList.innerHTML = data.schede.map(s => {
-          const posterUrlClean = (s.posterUrl || "").replace(/^http:\/\//i, "https://").trim();
-          const posterHtml = posterUrlClean && posterUrlClean.startsWith("https://")
-            ? `<img class="poster" style="width:52px; height:76px;" src="${posterUrlClean}" referrerpolicy="no-referrer" alt="${s.titolo}">`
-            : "";
-          return `
-            <div class="card" style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-              <div style="display:flex; gap:10px; min-width:0; flex:1;">
-                ${posterHtml}
-                <div style="min-width:0;">
-                  <div style="font-weight:700; font-size:15px;">${s.titolo}${s.anno ? " (" + s.anno + ")" : ""}</div>
-                  ${s.regista ? `<div class="meta">🎥 ${s.regista}</div>` : ""}
-                  ${s.note ? `<div class="meta" style="margin-top:3px;">📝 ${s.note}</div>` : ""}
-                  <div style="margin-top:4px;">
-                    ${s.imdbLink ? `<a href="${s.imdbLink}" target="_blank" rel="noopener" style="color:var(--gold); font-size:12px; font-weight:600;">🔗 IMDb</a>` : ""}
-                    ${s.data ? `<span class="meta" style="font-size:11px; margin-left:6px;">${s.data}</span>` : ""}
-                  </div>
-                </div>
-              </div>
-              <button class="btn-danger" style="padding:7px 10px; border-radius:8px; cursor:pointer; font-size:13px;" type="button" onclick="eliminaSchedaOwner('${s.id}')">🗑️</button>
-            </div>
-          `;
-        }).join("");
-      }
-
-      if (!data.sondaggi || !data.sondaggi.length) {
-        pList.innerHTML = `<div class="card meta">Nessun sondaggio privato ancora creato.</div>`;
-      } else {
-        pList.innerHTML = data.sondaggi.map(p => `
-          <div class="card">
-            <div class="bar-top">
-              <strong>${p.domanda}</strong>
-              <span style="color:var(--gold); font-weight:700;">⭐ ${p.avgStr}</span>
-            </div>
-            <div class="meta" style="margin-bottom:10px;">📅 ${p.data} • ${p.voti.length} ${p.voti.length === 1 ? "voto" : "voti"}</div>
-            <div style="display:flex; gap:6px; margin-bottom:8px;">
-              <input id="owVoto_${p.pollId}" type="number" step="0.5" min="0.5" max="10" class="search-input" style="width:32%; margin-bottom:0; padding:8px;" placeholder="Voto">
-              <input id="owComm_${p.pollId}" type="text" class="search-input" style="width:48%; margin-bottom:0; padding:8px;" placeholder="Commento">
-              <button class="btn" style="width:20%; padding:8px; font-size:13px;" type="button" onclick="votaOwner('${p.pollId}')">Salva</button>
-            </div>
-            ${p.voti.length ? p.voti.map(v => `
-              <div class="bar-item">
-                <div class="bar-top"><strong>${v.votoStr}</strong><span class="meta" style="font-size:11px;">${v.data}</span></div>
-                ${v.commento ? `<div class="voter-comment">"${v.commento}"</div>` : ""}
-              </div>
-            `).join("") : ""}
-          </div>
-        `).join("");
-      }
+      renderOwnerSchede();
+      renderOwnerRank();
     }
 
-    async function creaSchedaOwner() {
-      const btn = document.getElementById("owSaveSchedaBtn");
-      btn.disabled = true;
-      btn.textContent = "Salvataggio...";
-      try {
-        const q = new URLSearchParams({
-          action: "owner_add_scheda",
-          userId: USER_ID,
-          imdbLink: document.getElementById("owImdb").value.trim(),
-          titolo: document.getElementById("owTitolo").value.trim(),
-          anno: document.getElementById("owAnno").value.trim(),
-          regista: document.getElementById("owRegista").value.trim(),
-          note: document.getElementById("owNote").value.trim()
+    function renderOwnerSchede() {
+      const box = document.getElementById("owSchedeList");
+      const lista = (ownerCache && ownerCache.schede) ? ownerCache.schede : [];
+      const sondaggi = (ownerCache && ownerCache.sondaggi) ? ownerCache.sondaggi : [];
+
+      if (!lista.length) {
+        box.innerHTML = `<div class="card meta">Nessuna scheda privata presente.</div>`;
+        return;
+      }
+
+      const q = (document.getElementById("owSearch").value || "").toLowerCase().trim();
+      const rows = lista.filter(s => {
+        if (!q) return true;
+        return (s.titolo || "").toLowerCase().includes(q)
+          || (s.regista || "").toLowerCase().includes(q);
+      });
+
+      if (!rows.length) {
+        box.innerHTML = `<div class="card meta">Nessun risultato per "${q}".</div>`;
+        return;
+      }
+
+      box.innerHTML = rows.map(s => {
+        const titoloNorm = (s.titolo || "").toLowerCase().trim();
+        const match = sondaggi.find(p => soloTitolo(p.domanda).toLowerCase().trim().includes(titoloNorm));
+        const count = match && match.voti ? match.voti.length : 0;
+        const avgStr = match ? match.avgStr : "—";
+
+        const posterUrlClean = (s.posterUrl || "").replace(/^http:\/\//i, "https://").trim();
+        const posterHtml = posterUrlClean && posterUrlClean.startsWith("https://")
+          ? `<img class="card-film-poster" src="${posterUrlClean}" alt="${s.titolo}" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML='<div class=&quot;card-film-poster&quot;></div>'">`
+          : `<div class="card-film-poster"></div>`;
+
+        const imdbBtn = s.imdbLink && s.imdbLink.startsWith("http")
+          ? `<a class="card-film-btn" href="${s.imdbLink}" target="_blank" rel="noopener">🔗 Scheda IMDb</a>` : "";
+        const watchBtn = s.watchLink && s.watchLink.startsWith("http")
+          ? `<a class="card-film-btn primary" href="${s.watchLink}" target="_blank" rel="noopener">▶️ Guarda il film</a>` : "";
+
+        return `
+          <div class="card-film">
+            <div class="card-film-top">
+              ${posterHtml}
+              <div class="card-film-body">
+                <div class="card-film-title">${s.titolo}${s.anno ? " (" + s.anno + ")" : ""}</div>
+                <div class="card-film-divider"></div>
+                ${s.regista ? `<div class="card-film-label">REGIA</div><div class="card-film-val">${s.regista}</div>` : ""}
+                ${s.sceneggiatori ? `<div class="card-film-label">SCENEGGIATURA</div><div class="card-film-val">${s.sceneggiatori}</div>` : ""}
+                <div class="card-film-label">DURATA  •  VOTO IMDb</div>
+                <div class="card-film-val gold">${s.durata || "—"}   •   ⭐ ${s.imdbRating || "—"}</div>
+                ${s.streaming ? `<div class="card-film-label">DOVE TROVARLO</div><div class="card-film-val">${s.streaming}</div>` : ""}
+                ${s.note ? `<div class="card-film-label">NOTE</div><div class="card-film-val">${s.note}</div>` : ""}
+              </div>
+            </div>
+            <div class="card-film-footer">
+              <span>${s.data ? "📅 " + s.data + "  •  " : ""}👥 ${count} voti  •  ⭐ ${avgStr}</span>
+              <span>🔒 Privato</span>
+            </div>
+            ${(imdbBtn || watchBtn) ? `<div class="card-film-actions">${imdbBtn}${watchBtn}</div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    function renderOwnerRank() {
+      const rBox = document.getElementById("owRankContainer");
+      const sondaggi = (ownerCache && ownerCache.sondaggi) ? ownerCache.sondaggi.slice() : [];
+
+      const votati = sondaggi
+        .filter(p => p.voti && p.voti.length > 0)
+        .sort((a, b) => {
+          const na = parseFloat(String(a.avgStr).replace(",", ".")) || 0;
+          const nb = parseFloat(String(b.avgStr).replace(",", ".")) || 0;
+          return nb - na;
         });
-        const res = await fetch(`${API_URL}?${q.toString()}`);
-        const data = await res.json();
-        if (data.ok) {
-          haptic("notify", "success");
-          document.getElementById("owImdb").value = "";
-          document.getElementById("owTitolo").value = "";
-          document.getElementById("owAnno").value = "";
-          document.getElementById("owRegista").value = "";
-          document.getElementById("owNote").value = "";
-          ownerCache = null;
-          caricaDatiOwner();
-        } else {
-          haptic("notify", "error");
-          alert(data.error || "Errore salvataggio scheda.");
-        }
-      } catch (err) {
-        haptic("notify", "error");
-        alert("Errore: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "💾 Salva Scheda Privata";
-      }
-    }
 
-    async function eliminaSchedaOwner(id) {
-      if (!confirm("Eliminare questa scheda privata?")) return;
-      try {
-        const res = await fetch(`${API_URL}?action=owner_delete_scheda&userId=${encodeURIComponent(USER_ID)}&id=${encodeURIComponent(id)}`);
-        const data = await res.json();
-        if (data.ok) {
-          haptic("notify", "success");
-          ownerCache = null;
-          caricaDatiOwner();
-        } else {
-          alert(data.error || "Errore eliminazione.");
-        }
-      } catch (err) {
-        alert("Errore: " + err.message);
+      if (!votati.length) {
+        rBox.innerHTML = `<div class="meta">Nessun film privato ancora votato.</div>`;
+        return;
       }
-    }
 
-    async function creaSondaggioOwner() {
-      const domanda = document.getElementById("owDomanda").value.trim();
-      if (!domanda) return alert("Inserisci la domanda o il titolo.");
-      const btn = document.getElementById("owSavePollBtn");
-      btn.disabled = true;
-      try {
-        const q = new URLSearchParams({ action: "owner_add_sondaggio", userId: USER_ID, domanda });
-        const res = await fetch(`${API_URL}?${q.toString()}`);
-        const data = await res.json();
-        if (data.ok) {
-          haptic("notify", "success");
-          document.getElementById("owDomanda").value = "";
-          ownerCache = null;
-          caricaDatiOwner();
-        } else {
-          haptic("notify", "error");
-          alert(data.error || "Errore creazione sondaggio.");
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function votaOwner(pollId) {
-      const voto = document.getElementById(`owVoto_${pollId}`).value;
-      const commento = document.getElementById(`owComm_${pollId}`).value.trim();
-      if (!voto) return alert("Inserisci un voto (0.5 - 10).");
-      try {
-        const q = new URLSearchParams({ action: "owner_vote", userId: USER_ID, pollId, voto, commento });
-        const res = await fetch(`${API_URL}?${q.toString()}`);
-        const data = await res.json();
-        if (data.ok) {
-          haptic("notify", "success");
-          ownerCache = null;
-          caricaDatiOwner();
-        } else {
-          haptic("notify", "error");
-          alert(data.error || "Errore salvataggio voto.");
-        }
-      } catch (err) {
-        alert("Errore: " + err.message);
-      }
+      rBox.innerHTML = votati.map((f, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+        const n = f.voti.length;
+        return `
+          <div class="rank-row">
+            <div class="rank-pos">${medal}</div>
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:600; font-size:14px;">${soloTitolo(f.domanda)}</div>
+              <div class="meta">${n} ${n === 1 ? "voto" : "voti"}${f.data ? " • " + f.data : ""}</div>
+            </div>
+            <div class="rank-avg">${f.avgStr}</div>
+          </div>`;
+      }).join("");
     }
 
     function renderData(data) {
@@ -1075,12 +848,8 @@
       else infoEl.classList.add("hidden");
 
       const propEl = document.getElementById("pollProposer");
-      if (data.propositore) {
-        propEl.textContent = `👤 Proposto da: ${data.propositore}`;
-        propEl.classList.remove("hidden");
-      } else {
-        propEl.classList.add("hidden");
-      }
+      if (data.propositore) { propEl.textContent = `👤 Proposto da: ${data.propositore}`; propEl.classList.remove("hidden"); }
+      else propEl.classList.add("hidden");
 
       document.getElementById("pollMeta").textContent = `👥 ${data.count} votanti  •  ⭐ Media: ${data.avgStr}`;
       document.getElementById("closedBadge").classList.toggle("hidden", !data.scaduto);
@@ -1094,8 +863,7 @@
         ).join("");
       }
 
-      mySavedVote = null;
-      mySavedComment = "";
+      mySavedVote = null; mySavedComment = "";
       if (USER_ID) {
         data.gruppi.forEach(g => {
           const found = g.votanti.find(v => v.userId === USER_ID);
@@ -1133,62 +901,39 @@
               <div class="score-num">${fmt(v)}</div>
             </div>
             ${isSaved ? `<div class="current-tag">Il tuo voto</div>` : ""}
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
-    function seleziona(v) {
-      haptic("impact", "light");
-      selectedVote = v;
-      renderVoteList();
-    }
+    function seleziona(v) { haptic("impact", "light"); selectedVote = v; renderVoteList(); }
 
     async function salvaVoto() {
-      if (!USER_ID) {
-        alert("Apri questa Mini App direttamente da Telegram per essere riconosciuto in automatico.");
-        return;
-      }
+      if (!USER_ID) { alert("Apri questa Mini App direttamente da Telegram per essere riconosciuto in automatico."); return; }
       if (selectedVote === null) {
         haptic("notify", "warning");
-        if (tg) tg.showAlert("Seleziona prima un voto dalla lista.");
-        else alert("Seleziona prima un voto dalla lista.");
+        if (tg) tg.showAlert("Seleziona prima un voto dalla lista."); else alert("Seleziona prima un voto dalla lista.");
         return;
       }
       const btn = document.getElementById("saveBtn");
-      btn.disabled = true;
-      btn.textContent = "Salvataggio...";
-
+      btn.disabled = true; btn.textContent = "Salvataggio...";
       try {
         const commento = document.getElementById("commentInput").value.trim();
         const q = new URLSearchParams({
-          action: "vote",
-          pollId: currentData.pollId,
-          userId: USER_ID,
-          nome: USER_NAME,
-          username: USER_USERNAME,
-          voto: String(selectedVote),
-          commento: commento
+          action: "vote", pollId: currentData.pollId, userId: USER_ID,
+          nome: USER_NAME, username: USER_USERNAME, voto: String(selectedVote), commento
         });
         const res = await fetch(`${API_URL}?${q.toString()}`);
         const data = await res.json();
         btn.disabled = false;
         if (data.error) {
           btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
-          haptic("notify", "error");
-          alert("Errore: " + data.error);
-          return;
+          haptic("notify", "error"); alert("Errore: " + data.error); return;
         }
-        haptic("notify", "success");
-        statsCache = null;
-        adminCache = null;
-        renderData(data);
-        mostraRisultati();
+        haptic("notify", "success"); statsCache = null; adminCache = null;
+        renderData(data); mostraRisultati();
       } catch (err) {
-        btn.disabled = false;
-        btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
-        haptic("notify", "error");
-        alert("Errore salvataggio: " + err.message);
+        btn.disabled = false; btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
+        haptic("notify", "error"); alert("Errore salvataggio: " + err.message);
       }
     }
 
@@ -1208,8 +953,7 @@
           <div class="bar-item">
             <div class="bar-top"><strong>${g.votoStr}${mine}</strong><span class="meta">${pct}% (${n} ${n === 1 ? "voto" : "voti"})</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
+          </div>`;
       }).join("");
 
       voters.innerHTML = currentData.gruppi.map(g => {
@@ -1223,8 +967,7 @@
                 <div>${u.nome}</div>
                 ${u.commento ? `<div class="voter-comment">"${u.commento}"</div>` : ""}
               </div>
-            </div>
-          `;
+            </div>`;
         }).join("");
         return `<div class="group-title">▸ ${g.votoStr} (${n} ${n === 1 ? "voto" : "voti"})</div>${rows}`;
       }).join("");
@@ -1245,8 +988,7 @@
                 <div class="meta">${f.count} ${f.count === 1 ? "voto" : "voti"}${f.propositore ? " • 👤 " + f.propositore : ""}${f.info ? " • " + f.info : ""}</div>
               </div>
               <div class="rank-avg">${f.avgStr}</div>
-            </div>
-          `;
+            </div>`;
         }).join("");
       }
 
@@ -1264,8 +1006,7 @@
       document.getElementById("statCount").textContent = p.count;
       document.getElementById("statAvg").textContent = p.avgStr;
       document.getElementById("statExtremes").textContent = p.max && p.min
-        ? `Più alto: ${p.max.votoStr} (${soloTitolo(p.max.domanda)}) • Più basso: ${p.min.votoStr} (${soloTitolo(p.min.domanda)})`
-        : "";
+        ? `Più alto: ${p.max.votoStr} (${soloTitolo(p.max.domanda)}) • Più basso: ${p.min.votoStr} (${soloTitolo(p.min.domanda)})` : "";
 
       if (p.proposti && p.proposti.length) {
         propSec.classList.remove("hidden");
@@ -1276,8 +1017,7 @@
               <div class="meta">${f.count} ${f.count === 1 ? "voto" : "voti"} ricevuti</div>
             </div>
             <div class="rank-avg">${f.avgStr}</div>
-          </div>
-        `).join("");
+          </div>`).join("");
       } else {
         propSec.classList.add("hidden");
       }
@@ -1292,8 +1032,7 @@
                   <span><strong>${h.votoStr}</strong> <span class="${cls}">(${h.diffStr})</span></span>
                 </div>
                 <div class="meta">Media gruppo: ${h.groupAvgStr}${h.commento ? ' • "' + h.commento + '"' : ""}</div>
-              </div>
-            `;
+              </div>`;
           }).join("")
         : `<div class="meta">Non hai ancora votato nessun film.</div>`;
     }
@@ -1315,8 +1054,7 @@
       const text = `🎬 ${currentData.domanda}\n⭐ Media: ${currentData.avgStr} su ${currentData.count} votanti`;
       navigator.clipboard.writeText(text).then(() => {
         haptic("notify", "success");
-        if (tg) tg.showAlert("Riepilogo copiato! Incollalo nella chat del gruppo.");
-        else alert("Riepilogo copiato!");
+        if (tg) tg.showAlert("Riepilogo copiato! Incollalo nella chat del gruppo."); else alert("Riepilogo copiato!");
       });
     }
 
@@ -1331,9 +1069,7 @@
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `sondaggio_${currentData.pollId}.csv`;
-      a.click();
+      a.href = url; a.download = `sondaggio_${currentData.pollId}.csv`; a.click();
       URL.revokeObjectURL(url);
     }
 
