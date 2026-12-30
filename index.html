@@ -782,7 +782,7 @@
             </div>
             <div class="card-film-footer">
               <span>${s.data ? "📅 " + s.data + "  •  " : ""}👥 ${count} voti  •  ⭐ ${avgStr}</span>
-              <span>🔒 Privato</span>
+              <span>👤 ${s.propositore || "—"}</span>
             </div>
             ${(imdbBtn || watchBtn) ? `<div class="card-film-actions">${imdbBtn}${watchBtn}</div>` : ""}
           </div>`;
