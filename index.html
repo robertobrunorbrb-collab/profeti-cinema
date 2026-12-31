@@ -439,13 +439,74 @@
       }
     }
 
-    function switchOwnerSub(sub) {
+   function switchOwnerSub(sub) {
       haptic("impact", "light");
       ownerSubTab = sub;
       document.getElementById("owSubSchede").classList.toggle("active", sub === "schede");
       document.getElementById("owSubRank").classList.toggle("active", sub === "rank");
+      document.getElementById("owSubProfiles").classList.toggle("active", sub === "profiles");
       document.getElementById("ownerSchedeView").classList.toggle("hidden", sub !== "schede");
       document.getElementById("ownerRankView").classList.toggle("hidden", sub !== "rank");
+      document.getElementById("ownerProfilesView").classList.toggle("hidden", sub !== "profiles");
+    }
+
+    function renderOwnerData(data) {
+      renderOwnerSchede();
+      renderOwnerRank();
+      renderOwnerProfiles();
+    }
+
+    function toggleOwnerUser(idx) {
+      haptic("impact", "light");
+      document.getElementById(`owUserDetails_${idx}`).classList.toggle("hidden");
+    }
+
+    function renderOwnerProfiles() {
+      const box = document.getElementById("owProfilesContainer");
+      const utenti = (ownerCache && ownerCache.utenti) ? ownerCache.utenti : [];
+      document.getElementById("owProfilesSummary").textContent =
+        `Totale profili con almeno un voto privato: ${utenti.length}`;
+
+      if (!utenti.length) {
+        box.innerHTML = `<div class="meta">Nessun voto privato ancora registrato.</div>`;
+        return;
+      }
+
+      box.innerHTML = utenti.map((u, idx) => {
+        const initial = (u.nome || "U").charAt(0).toUpperCase();
+        const tag = u.username ? ` (${u.username})` : "";
+        const extremes = u.max && u.min
+          ? `Max: ${u.max.votoStr} (${soloTitolo(u.max.domanda)}) • Min: ${u.min.votoStr} (${soloTitolo(u.min.domanda)})` : "";
+        const histHtml = (u.history || []).map(h => {
+          const cls = h.diffStr.startsWith("+") ? "diff-pos" : h.diffStr.startsWith("-") ? "diff-neg" : "meta";
+          return `
+            <div class="bar-item">
+              <div class="bar-top">
+                <strong style="font-size:13px;">${soloTitolo(h.domanda)}</strong>
+                <span><strong>${h.votoStr}</strong> <span class="${cls}">(${h.diffStr})</span></span>
+              </div>
+              <div class="meta">Media: ${h.groupAvgStr}${h.commento ? ' • "' + h.commento + '"' : ""}</div>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="admin-user-card">
+            <div class="admin-user-head" onclick="toggleOwnerUser(${idx})">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div class="avatar" style="background:${avatarColor(u.nome)}">${initial}</div>
+                <div style="min-width:0;">
+                  <div style="font-weight:700; font-size:14px;">${u.nome}<span class="meta" style="font-weight:400;">${tag}</span></div>
+                  <div class="meta">${u.count} ${u.count === 1 ? "film votato" : "film votati"} • Media: ${u.avgStr}</div>
+                </div>
+              </div>
+              <div class="meta">▾</div>
+            </div>
+            <div id="owUserDetails_${idx}" class="admin-user-details hidden">
+              <div class="meta" style="margin-bottom:6px;">ID: ${u.userId}${extremes ? "<br>" + extremes : ""}</div>
+              ${histHtml}
+            </div>
+          </div>`;
+      }).join("");
     }
 
     async function verificaAdmin() {
