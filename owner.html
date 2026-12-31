@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Area Owner — I Profeti del cinema</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f1722; --card: #17212b; --line: #232e3c;
+      --text: #f5f7fa; --muted: #8b9bb4; --accent: #2ea6ff;
+      --green: #4cd964; --red: #ff5c5c; --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 12px 14px 40px;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .back-link {
+      color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600;
+    }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 4px; margin-bottom: 12px; gap: 4px;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 9px 4px;
+      border-radius: 9px; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(251, 191, 36, 0.16); color: var(--gold); }
+    .card {
+      background: var(--card); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 12px; border: 1px solid var(--line);
+    }
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--muted); margin: 14px 4px 8px;
+    }
+    .search-input {
+      width: 100%; background: #101924; color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; margin-bottom: 12px; outline: none;
+    }
+    .meta { font-size: 13px; color: var(--muted); }
+    .title { font-size: 19px; font-weight: 700; margin: 0 0 4px 0; }
+    .eyebrow { font-size: 12px; color: var(--gold); margin-bottom: 3px; }
+    .card-film {
+      background: #111827; border: 1px solid #1f2937;
+      border-radius: 16px; padding: 14px; margin-bottom: 12px; color: #f3f4f6;
+    }
+    .card-film-top { display: flex; gap: 14px; align-items: flex-start; }
+    .card-film-poster {
+      width: 108px; height: 162px; border-radius: 8px;
+      object-fit: cover; flex-shrink: 0; background: #1f2937;
+    }
+    .card-film-body { flex: 1; min-width: 0; }
+    .card-film-title { font-size: 18px; font-weight: 700; color: #fff; margin: 0 0 6px 0; line-height: 1.2; }
+    .card-film-divider { width: 48px; height: 3px; background: #f59e0b; border-radius: 2px; margin-bottom: 10px; }
+    .card-film-label { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #9ca3af; margin-top: 7px; }
+    .card-film-val { font-size: 12px; color: #f3f4f6; line-height: 1.3; margin-top: 1px; }
+    .card-film-val.gold { color: #fbbf24; font-weight: 700; font-size: 13px; }
+    .card-film-footer {
+      margin-top: 10px; background: #1f2937; border-radius: 8px;
+      padding: 7px 10px; font-size: 11px; font-weight: 600; color: #fff;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    }
+    .card-film-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .card-film-btn {
+      flex: 1; min-width: 110px; text-align: center; text-decoration: none;
+      font-size: 12px; font-weight: 600; padding: 9px 10px; border-radius: 9px;
+      background: #1f2937; color: #f3f4f6; border: 1px solid #374151; cursor: pointer;
+    }
+    .card-film-btn.primary { background: rgba(46, 166, 255, 0.16); color: #2ea6ff; border-color: rgba(46, 166, 255, 0.35); }
+    .rank-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--line);
+    }
+    .rank-row:last-child { border-bottom: none; }
+    .rank-pos { width: 26px; text-align: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+    .rank-avg { font-size: 16px; font-weight: 700; color: var(--accent); margin-left: auto; }
+    .admin-user-card { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .admin-user-card:last-child { border-bottom: none; }
+    .admin-user-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 10px; }
+    .admin-user-details { margin-top: 10px; padding: 10px; background: #101924; border: 1px solid var(--line); border-radius: 10px; }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .bar-item { padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .bar-item:last-child { border-bottom: none; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 3px; }
+    .diff-pos { color: var(--green); font-weight: 700; font-size: 12px; }
+    .diff-neg { color: var(--red); font-weight: 700; font-size: 12px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <strong style="color:var(--gold); font-size:14px;">🔒 Area Privata Owner</strong>
+    <a class="back-link" href="index.html">← Torna alla Mini App</a>
+  </div>
+
+  <div class="tabs">
+    <button id="owSubSchede" class="tab-btn active" onclick="switchOwnerSub('schede')">📋 Schede</button>
+    <button id="owSubRank" class="tab-btn" onclick="switchOwnerSub('rank')">🏆 Classifica</button>
+    <button id="owSubProfiles" class="tab-btn" onclick="switchOwnerSub('profiles')">👥 Profili</button>
+  </div>
+
+  <div id="ownerSchedeView">
+    <div class="section-label">Schede Tecniche Private</div>
+    <input id="owSearch" type="text" class="search-input" placeholder="🔍 Cerca titolo, regista..." oninput="renderOwnerSchede()">
+    <div id="owSchedeList"></div>
+  </div>
+
+  <div id="ownerRankView" class="hidden">
+    <div class="section-label">Classifica Privata</div>
+    <div id="owRankContainer" class="card"></div>
+  </div>
+
+  <div id="ownerProfilesView" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Area Owner</div>
+      <h2 class="title">Profili dei votanti</h2>
+      <div id="owProfilesSummary" class="meta">Caricamento...</div>
+    </div>
+    <div class="section-label">Utenti attivi (tocca per espandere i voti)</div>
+    <div id="owProfilesContainer" class="card"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyzIeWmhuMPbxcDPmog-w2Dlfoe4Rk5QuvobWl8j-GrV4ZUmTr8AhIpUW25VXzklt-L9A/exec";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+    const USER_ID = tgUser ? String(tgUser.id) : "";
+    const COLORS = ["#e17076", "#faa774", "#a695e7", "#7bc862", "#6ec9cb", "#65aadd", "#ee7aae"];
+    let ownerCache = null;
+
+    function soloTitolo(str) {
+      return String(str || "").replace(/^\s*\d+°?\s*Film\s+[^:]+:\s*/i, "").trim();
+    }
+    function avatarColor(name) {
+      let sum = 0;
+      for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+      return COLORS[sum % COLORS.length];
+    }
+
+    function switchOwnerSub(sub) {
+      document.getElementById("owSubSchede").classList.toggle("active", sub === "schede");
+      document.getElementById("owSubRank").classList.toggle("active", sub === "rank");
+      document.getElementById("owSubProfiles").classList.toggle("active", sub === "profiles");
+      document.getElementById("ownerSchedeView").classList.toggle("hidden", sub !== "schede");
+      document.getElementById("ownerRankView").classList.toggle("hidden", sub !== "rank");
+      document.getElementById("ownerProfilesView").classList.toggle("hidden", sub !== "profiles");
+    }
+
+    async function caricaDatiOwner() {
+      const sList = document.getElementById("owSchedeList");
+      const rBox = document.getElementById("owRankContainer");
+      const pBox = document.getElementById("owProfilesContainer");
+      sList.innerHTML = `<div class="card meta">Caricamento schede private...</div>`;
+      rBox.innerHTML = `<div class="meta">Caricamento classifica privata...</div>`;
+      pBox.innerHTML = `<div class="meta">Caricamento profili...</div>`;
+
+      try {
+        const res = await fetch(`${API_URL}?action=owner_data&userId=${encodeURIComponent(USER_ID)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          sList.innerHTML = `<div class="card" style="color:var(--red);">${data.error || "Accesso negato."}</div>`;
+          rBox.innerHTML = ""; pBox.innerHTML = "";
+          return;
+        }
+        ownerCache = data;
+        renderOwnerSchede();
+        renderOwnerRank();
+        renderOwnerProfiles();
+      } catch (err) {
+        sList.innerHTML = `<div class="card meta">Errore: ${err.message}</div>`;
+      }
+    }
+
+    function renderOwnerSchede() {
+      const box = document.getElementById("owSchedeList");
+      const lista = (ownerCache && ownerCache.schede) ? ownerCache.schede : [];
+      const sondaggi = (ownerCache && ownerCache.sondaggi) ? ownerCache.sondaggi : [];
+      if (!lista.length) { box.innerHTML = `<div class="card meta">Nessuna scheda privata presente.</div>`; return; }
+
+      const q = (document.getElementById("owSearch").value || "").toLowerCase().trim();
+      const rows = lista.filter(s => !q || (s.titolo || "").toLowerCase().includes(q) || (s.regista || "").toLowerCase().includes(q));
+      if (!rows.length) { box.innerHTML = `<div class="card meta">Nessun risultato per "${q}".</div>`; return; }
+
+      box.innerHTML = rows.map(s => {
+        const titoloNorm = (s.titolo || "").toLowerCase().trim();
+        const match = sondaggi.find(p => soloTitolo(p.domanda).toLowerCase().trim().includes(titoloNorm));
+        const count = match && match.voti ? match.voti.length : 0;
+        const avgStr = match ? match.avgStr : "—";
+
+        const posterUrlClean = (s.posterUrl || "").replace(/^http:\/\//i, "https://").trim();
+        const posterHtml = posterUrlClean && posterUrlClean.startsWith("https://")
+          ? `<img class="card-film-poster" src="${posterUrlClean}" alt="${s.titolo}" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML='<div class=&quot;card-film-poster&quot;></div>'">`
+          : `<div class="card-film-poster"></div>`;
+
+        const imdbBtn = s.imdbLink && s.imdbLink.startsWith("http")
+          ? `<a class="card-film-btn" href="${s.imdbLink}" target="_blank" rel="noopener">🔗 Scheda IMDb</a>` : "";
+        const watchBtn = s.watchLink && s.watchLink.startsWith("http")
+          ? `<a class="card-film-btn primary" href="${s.watchLink}" target="_blank" rel="noopener">▶️ Guarda il film</a>` : "";
+
+        return `
+          <div class="card-film">
+            <div class="card-film-top">
+              ${posterHtml}
+              <div class="card-film-body">
+                <div class="card-film-title">${s.titolo}${s.anno ? " (" + s.anno + ")" : ""}</div>
+                <div class="card-film-divider"></div>
+                ${s.regista ? `<div class="card-film-label">REGIA</div><div class="card-film-val">${s.regista}</div>` : ""}
+                ${s.sceneggiatori ? `<div class="card-film-label">SCENEGGIATURA</div><div class="card-film-val">${s.sceneggiatori}</div>` : ""}
+                <div class="card-film-label">DURATA  •  VOTO IMDb</div>
+                <div class="card-film-val gold">${s.durata || "—"}   •   ⭐ ${s.imdbRating || "—"}</div>
+                ${s.streaming ? `<div class="card-film-label">DOVE TROVARLO</div><div class="card-film-val">${s.streaming}</div>` : ""}
+              </div>
+            </div>
+            <div class="card-film-footer">
+              <span>${s.data ? "📅 " + s.data + "  •  " : ""}👥 ${count} voti  •  ⭐ ${avgStr}</span>
+              <span>👤 ${s.propositore || "—"}</span>
+            </div>
+            ${(imdbBtn || watchBtn) ? `<div class="card-film-actions">${imdbBtn}${watchBtn}</div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    function renderOwnerRank() {
+      const rBox = document.getElementById("owRankContainer");
+      const sondaggi = (ownerCache && ownerCache.sondaggi) ? ownerCache.sondaggi.slice() : [];
+      const votati = sondaggi.filter(p => p.voti && p.voti.length > 0)
+        .sort((a, b) => (parseFloat(String(b.avgStr).replace(",", ".")) || 0) - (parseFloat(String(a.avgStr).replace(",", ".")) || 0));
+
+      if (!votati.length) { rBox.innerHTML = `<div class="meta">Nessun film privato ancora votato.</div>`; return; }
+
+      rBox.innerHTML = votati.map((f, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+        const n = f.voti.length;
+        return `
+          <div class="rank-row">
+            <div class="rank-pos">${medal}</div>
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:600; font-size:14px;">${soloTitolo(f.domanda)}</div>
+              <div class="meta">${n} ${n === 1 ? "voto" : "voti"}${f.data ? " • " + f.data : ""}</div>
+            </div>
+            <div class="rank-avg">${f.avgStr}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function toggleOwnerUser(idx) {
+      document.getElementById(`owUserDetails_${idx}`).classList.toggle("hidden");
+    }
+
+    function renderOwnerProfiles() {
+      const box = document.getElementById("owProfilesContainer");
+      const utenti = (ownerCache && ownerCache.utenti) ? ownerCache.utenti : [];
+      document.getElementById("owProfilesSummary").textContent =
+        `Totale profili con almeno un voto privato: ${utenti.length}`;
+      if (!utenti.length) { box.innerHTML = `<div class="meta">Nessun voto privato ancora registrato.</div>`; return; }
+
+      box.innerHTML = utenti.map((u, idx) => {
+        const initial = (u.nome || "U").charAt(0).toUpperCase();
+        const tag = u.username ? ` (${u.username})` : "";
+        const extremes = u.max && u.min
+          ? `Max: ${u.max.votoStr} (${soloTitolo(u.max.domanda)}) • Min: ${u.min.votoStr} (${soloTitolo(u.min.domanda)})` : "";
+        const histHtml = (u.history || []).map(h => {
+          const cls = h.diffStr.startsWith("+") ? "diff-pos" : h.diffStr.startsWith("-") ? "diff-neg" : "meta";
+          return `
+            <div class="bar-item">
+              <div class="bar-top">
+                <strong style="font-size:13px;">${soloTitolo(h.domanda)}</strong>
+                <span><strong>${h.votoStr}</strong> <span class="${cls}">(${h.diffStr})</span></span>
+              </div>
+              <div class="meta">Media: ${h.groupAvgStr}${h.commento ? ' • "' + h.commento + '"' : ""}</div>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="admin-user-card">
+            <div class="admin-user-head" onclick="toggleOwnerUser(${idx})">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div class="avatar" style="background:${avatarColor(u.nome)}">${initial}</div>
+                <div style="min-width:0;">
+                  <div style="font-weight:700; font-size:14px;">${u.nome}<span class="meta" style="font-weight:400;">${tag}</span></div>
+                  <div class="meta">${u.count} ${u.count === 1 ? "film votato" : "film votati"} • Media: ${u.avgStr}</div>
+                </div>
+              </div>
+              <div class="meta">▾</div>
+            </div>
+            <div id="owUserDetails_${idx}" class="admin-user-details hidden">
+              <div class="meta" style="margin-bottom:6px;">ID: ${u.userId}${extremes ? "<br>" + extremes : ""}</div>
+              ${histHtml}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    caricaDatiOwner();
+  </script>
+</body>
+</html>
