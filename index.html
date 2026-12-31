@@ -238,7 +238,7 @@
   <div id="pollTab" class="hidden">
     <div class="card">
       <div class="hero">
-        <img id="posterImg" class="poster hidden" alt="Locandina">
+        <img id="posterImg" class="poster hidden" alt="Locandina" loading="eager" decoding="async">
         <div style="flex:1; min-width:0;">
           <div class="eyebrow">🎬 I Profeti del cinema</div>
           <h1 id="pollTitle" class="title"></h1>
@@ -352,6 +352,8 @@
     let statsCache = null;
     let adminCache = null;
     let schedeCache = null;
+    let isAdminUser = false;
+    let isOwnerUser = false;
 
     function haptic(type, val) {
       try {
@@ -378,11 +380,13 @@
     }
 
     function aggiornaTabsLayout(isAdminFlag, isOwnerFlag) {
+      isAdminUser = Boolean(isAdminFlag);
+      isOwnerUser = Boolean(isOwnerFlag);
       const bar = document.getElementById("tabsBar");
-      if (isAdminFlag) document.getElementById("tabAdmin").classList.remove("hidden");
-      if (isOwnerFlag) document.getElementById("tabOwner").classList.remove("hidden");
-      bar.classList.toggle("has-admin", Boolean(isAdminFlag && !isOwnerFlag));
-      bar.classList.toggle("has-owner", Boolean(isOwnerFlag));
+      document.getElementById("tabAdmin").classList.toggle("hidden", !isAdminUser);
+      document.getElementById("tabOwner").classList.toggle("hidden", !isOwnerUser);
+      bar.classList.toggle("has-admin", Boolean(isAdminUser && !isOwnerUser));
+      bar.classList.toggle("has-owner", Boolean(isOwnerUser));
     }
 
     function switchTab(tab) {
@@ -416,31 +420,46 @@
       if (tab === "admin" && !adminCache) caricaAdminUsers();
     }
 
-    async function verificaAdmin() {
-      if (!USER_ID) return;
-      try {
-        const res = await fetch(`${API_URL}?action=stats&userId=${encodeURIComponent(USER_ID)}`);
-        const data = await res.json();
-        if (data && !data.error) {
-          statsCache = data;
-          aggiornaTabsLayout(data.isAdmin, data.isOwner);
-          if (currentTab === "rank" || currentTab === "profile") renderStats();
-          if (currentTab === "schede" && schedeCache) renderSchedeCards();
-        }
-      } catch (e) {
-        statsCache = null;
-      }
-    }
-
+    // Caricamento istantaneo da localStorage + aggiornamento in background (1 sola chiamata!)
     async function caricaSondaggio(pollId) {
-      document.getElementById("loading").classList.remove("hidden");
-      document.getElementById("pollTab").classList.add("hidden");
+      const cacheKey = "poll_cache_" + (pollId || "latest");
+      let hasCached = false;
+
       try {
-        const res = await fetch(`${API_URL}?action=get&poll=${encodeURIComponent(pollId || "")}`);
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && !parsed.error) {
+            hasCached = true;
+            if (parsed.isAdmin !== undefined || parsed.isOwner !== undefined) {
+              aggiornaTabsLayout(parsed.isAdmin, parsed.isOwner);
+            }
+            renderData(parsed);
+          }
+        }
+      } catch (e) {}
+
+      if (!hasCached) {
+        document.getElementById("loading").classList.remove("hidden");
+        document.getElementById("pollTab").classList.add("hidden");
+      }
+
+      try {
+        const res = await fetch(`${API_URL}?action=get&poll=${encodeURIComponent(pollId || "")}&userId=${encodeURIComponent(USER_ID)}`);
         const data = await res.json();
+        if (!data.error) {
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify(data));
+          } catch (e) {}
+          if (data.isAdmin !== undefined || data.isOwner !== undefined) {
+            aggiornaTabsLayout(data.isAdmin, data.isOwner);
+          }
+        }
         renderData(data);
       } catch (err) {
-        document.getElementById("loading").textContent = "Errore di connessione: " + err.message;
+        if (!hasCached) {
+          document.getElementById("loading").textContent = "Errore di connessione: " + err.message;
+        }
       }
     }
 
@@ -501,7 +520,7 @@
         return;
       }
 
-      const isUserAdmin = statsCache && statsCache.isAdmin;
+      const canEdit = isAdminUser || (statsCache && statsCache.isAdmin);
       const utentiList = schedeCache.utenti || [];
 
       box.innerHTML = rows.map((s, idx) => {
@@ -525,7 +544,7 @@
 
         const dataIso = (s.dataDiscussione && s.dataDiscussione.includes("/"))
           ? s.dataDiscussione.split("/").reverse().join("-") : "";
-        const editBtn = isUserAdmin
+        const editBtn = canEdit
           ? `<button class="card-film-btn" type="button" onclick="toggleEditScheda(${idx})">✏️ Modifica</button>` : "";
 
         const optionsHtml = utentiList.map(u => {
@@ -533,7 +552,7 @@
           return `<option value="${u.userId}" data-nome="${u.nome.replace(/"/g, '&quot;')}" ${sel}>${u.nome}</option>`;
         }).join("");
 
-        const editForm = isUserAdmin ? `
+        const editForm = canEdit ? `
           <div id="editSchedaBox_${idx}" class="hidden" style="margin-top:10px; padding:10px; background:#0f1722; border:1px solid #374151; border-radius:10px;">
             <div class="card-film-label" style="margin-top:0;">PROPOSITORE</div>
             <select id="editProp_${idx}" class="search-input" style="margin:4px 0 8px; padding:8px 10px;">
@@ -774,6 +793,10 @@
           btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
           haptic("notify", "error"); alert("Errore: " + data.error); return;
         }
+        try {
+          localStorage.setItem("poll_cache_" + currentData.pollId, JSON.stringify(data));
+          localStorage.setItem("poll_cache_latest", JSON.stringify(data));
+        } catch (e) {}
         haptic("notify", "success"); statsCache = null; adminCache = null;
         renderData(data); mostraRisultati();
       } catch (err) {
@@ -918,8 +941,8 @@
       URL.revokeObjectURL(url);
     }
 
+    // Una sola chiamata all'avvio!
     caricaSondaggio(INITIAL_POLL_ID);
-    verificaAdmin();
   </script>
 </body>
 </html>
