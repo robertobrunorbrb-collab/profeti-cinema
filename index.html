@@ -18,7 +18,7 @@
       --red: #ff5c5c;
       --gold: #fbbf24;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       padding: 12px 14px 96px;
@@ -322,11 +322,12 @@
     <div id="adminUsersContainer" class="card"></div>
   </div>
 
-  <!-- TAB 6: AREA PRIVATA SOLO OWNER (Schede + Classifica con stessa grafica) -->
+<!-- TAB 6: AREA PRIVATA SOLO OWNER -->
   <div id="ownerTab" class="hidden">
-    <div class="tabs" style="grid-template-columns: 1fr 1fr; margin-bottom:12px;">
+    <div class="tabs" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom:12px;">
       <button id="owSubSchede" class="tab-btn owner-btn active" onclick="switchOwnerSub('schede')">📋 Schede</button>
       <button id="owSubRank" class="tab-btn owner-btn" onclick="switchOwnerSub('rank')">🏆 Classifica</button>
+      <button id="owSubProfiles" class="tab-btn owner-btn" onclick="switchOwnerSub('profiles')">👥 Profili</button>
     </div>
 
     <div id="ownerSchedeView">
@@ -338,6 +339,16 @@
     <div id="ownerRankView" class="hidden">
       <div class="section-label">Classifica Privata</div>
       <div id="owRankContainer" class="card"></div>
+    </div>
+
+    <div id="ownerProfilesView" class="hidden">
+      <div class="card">
+        <div class="eyebrow" style="color:var(--gold);">Area Owner</div>
+        <h2 class="title" style="margin-bottom:4px;">Profili dei votanti</h2>
+        <div id="owProfilesSummary" class="meta">Caricamento...</div>
+      </div>
+      <div class="section-label">Utenti attivi (tocca per espandere i voti)</div>
+      <div id="owProfilesContainer" class="card"></div>
     </div>
   </div>
 
@@ -783,9 +794,10 @@
       }
     }
 
-    function renderOwnerData(data) {
+function renderOwnerData(data) {
       renderOwnerSchede();
       renderOwnerRank();
+      renderOwnerProfiles();
     }
 
     function renderOwnerSchede() {
